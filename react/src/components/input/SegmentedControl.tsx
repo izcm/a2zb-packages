@@ -1,5 +1,4 @@
 import type { ComponentProps, ReactNode } from "react";
-import { cn } from "@/lib/utils/cn.js";
 
 export type SegmentedControlOption<T extends string> = {
   label: ReactNode;
@@ -10,14 +9,19 @@ type Props<T extends string> = {
   value: T;
   onChange: (value: T) => void;
   options: readonly SegmentedControlOption<T>[];
+  buttonClassName?: (active: boolean) => string;
 
-  buttonProps?: Omit<ComponentProps<"button">, "onClick" | "children">;
+  buttonProps?: Omit<
+    ComponentProps<"button">,
+    "onClick" | "children" | "className"
+  >;
 };
 
 export function SegmentedControl<T extends string>({
   value,
   onChange,
   options,
+  buttonClassName,
   buttonProps,
 }: Props<T>) {
   return (
@@ -31,7 +35,7 @@ export function SegmentedControl<T extends string>({
             key={option.value}
             type="button"
             onClick={() => onChange(option.value)}
-            className={cn(active && "bg-accent", buttonProps?.className)}
+            className={buttonClassName?.(active)}
           >
             {option.label}
           </button>
