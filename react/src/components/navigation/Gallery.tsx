@@ -145,6 +145,7 @@ export function Gallery<T>({
             onEnter={onEnter ? () => onEnter(item) : undefined}
             htmlLiElementProps={{ ...restLiProps, "data-id": getId(item) }}
             className={liClassName}
+            focusOnMount
           >
             {galleryItem(item, isSelected)}
           </ArrowRow>

@@ -20,9 +20,15 @@ describe("useTheme", () => {
   }
 
   describe("mount", () => {
-    it("defaults to runtime theme when storage is empty", () => {
+    it("defaults to light theme when storage is empty", () => {
       const { getTheme } = setup();
-      expect(getTheme()).toBe("runtime");
+      expect(getTheme()).toBe("light");
+    });
+
+    it("uses dark theme when window says prefers-color-scheme dark", () => {
+      vi.stubGlobal("matchMedia", () => ({ matches: true })); // we unstub globals in vitest config
+      const { getTheme } = setup();
+      expect(getTheme()).toBe("dark");
     });
 
     it("uses the page's data-theme when storage is empty", () => {

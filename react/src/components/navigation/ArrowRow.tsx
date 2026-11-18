@@ -22,10 +22,10 @@ export function ArrowRow({
   children,
   className,
   htmlLiElementProps,
-  focusOnMount = true,
+  focusOnMount = false,
 }: ArrowRowProps) {
   const ref = useRef<HTMLLIElement>(null);
-  const isInitialMount = useRef(true);
+  const wasSelected = useRef(isSelected); // li.focus() scrolls to element, guard when we don't want that
 
   useEffect(() => {
     const li = ref.current;
@@ -37,10 +37,15 @@ export function ArrowRow({
       el.tabIndex = isSelected ? 0 : -1;
     });
 
-    if (isSelected && (focusOnMount || !isInitialMount.current)) {
+    // if the row is selected
+    // AND
+    // either:
+    //  1. `focusOnMount` is true
+    //  2. the selection moved here from another row (`wasSelected` is false)
+    if (isSelected && (focusOnMount || !wasSelected.current)) {
       li.focus();
     }
-    isInitialMount.current = false;
+    wasSelected.current = isSelected;
   }, [isSelected, focusOnMount]);
 
   return (
