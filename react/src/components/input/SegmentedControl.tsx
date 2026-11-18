@@ -11,20 +11,14 @@ type Props<T extends string> = {
   onChange: (value: T) => void;
   options: readonly SegmentedControlOption<T>[];
 
-  buttonClassName?: string;
-
-  htmlButtonElementProps?: Omit<
-    ComponentProps<"button">,
-    "onClick" | "children"
-  >;
+  buttonProps?: Omit<ComponentProps<"button">, "onClick" | "children">;
 };
 
 export function SegmentedControl<T extends string>({
   value,
   onChange,
   options,
-  buttonClassName,
-  htmlButtonElementProps,
+  buttonProps,
 }: Props<T>) {
   return (
     <>
@@ -33,11 +27,11 @@ export function SegmentedControl<T extends string>({
 
         return (
           <button
-            {...htmlButtonElementProps}
+            {...buttonProps}
             key={option.value}
             type="button"
             onClick={() => onChange(option.value)}
-            className={cn(active && "bg-accent", buttonClassName)}
+            className={cn(active && "bg-accent", buttonProps?.className)}
           >
             {option.label}
           </button>
