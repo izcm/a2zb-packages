@@ -13,7 +13,9 @@ const RANGE = { from: "2026-12-01", to: "2027-01-12" };
 // "5" is never ambiguous with a day from the previous/next month
 function clickDay(day: number) {
   const button = screen
-    .getAllByRole("button", { name: new RegExp(`December ${day}(st|nd|rd|th)?,? 2026`) })
+    .getAllByRole("button", {
+      name: new RegExp(`December ${day}(st|nd|rd|th)?,? 2026`),
+    })
     .at(0);
   if (!button) throw new Error(`day ${day} not found`);
   fireEvent.click(button);
@@ -69,6 +71,21 @@ describe("DateRangePicker", () => {
       from: "2026-12-05",
       to: "2026-12-10",
     });
+  });
+
+  it("exposes its purpose and open state to assistive tech", () => {
+    render(<DateRangePicker value={RANGE} onChange={() => {}} />);
+    const trigger = screen.getByRole("button", {
+      name: "Date range: 01.12.2026 – 12.01.2027",
+    });
+    expect(trigger.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+
+    fireEvent.click(trigger);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(
+      screen.getByRole("dialog", { name: "Choose date range" }),
+    ).toBeTruthy();
   });
 
   it("'No end' commits the start with no end", () => {

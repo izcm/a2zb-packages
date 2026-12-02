@@ -1,6 +1,6 @@
 {
   "name": "@a2zb/react",
-  "version": "0.100.6-reset",
+  "version": "0.100.7-reset",
   "type": "module",
   "files": [
     "dist"
