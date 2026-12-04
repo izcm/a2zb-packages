@@ -1,0 +1,43 @@
+{
+  "name": "@a2zb/postgres",
+  "version": "0.100.0-reset",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./relational": {
+      "types": "./dist/relational.d.ts",
+      "default": "./dist/relational.js"
+    }
+  },
+  "dependencies": {
+    "@a2zb/lib": "workspace:*",
+    "@a2zb/types": "workspace:*"
+  },
+  "peerDependencies": {
+    "drizzle-orm": "^1.0.0-rc.4",
+    "pg": "^8",
+    "pg-protocol": "^1"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "^12.1.0",
+    "@types/node": "^24",
+    "@types/pg": "^8.21.0",
+    "drizzle-orm": "^1.0.0-rc.4",
+    "pg": "^8.23.0",
+    "pg-protocol": "^1.16.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.9"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc",
+    "test": "vitest run"
+  }
+}

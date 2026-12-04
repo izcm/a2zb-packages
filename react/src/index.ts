@@ -4,3 +4,4 @@ export * from "./components/input/index.js";
 export * from "./components/navigation/index.js";
 export * from "./components/overlays/index.js";
 export * from "./hooks/index.js";
+export * from "./lib/utils/cn.js";

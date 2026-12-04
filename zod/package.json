@@ -1,0 +1,26 @@
+{
+  "name": "@a2zb/zod",
+  "version": "0.100.0-reset",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "peerDependencies": {
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3",
+    "zod": "^4.4.3"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc"
+  }
+}

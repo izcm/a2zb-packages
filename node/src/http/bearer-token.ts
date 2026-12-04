@@ -1,8 +1,9 @@
 import { fetchJSON } from "@a2zb/lib";
 
-type BearerToken = { token: string; expiresAt: number };
-
-let cachedToken: BearerToken | undefined;
+export type BearerToken = {
+  token: string;
+  expiresAt: number;
+};
 
 export async function getBearerToken<T>({
   endpoint,
@@ -30,7 +31,13 @@ export async function getBearerToken<T>({
 
   // 3. request token
   const res = await fetchJSON<T>(endpoint, {
-    headers: { ...headers, Authorization: `Basic ${encodedCredentials}` },
+    method: "POST",
+    headers: {
+      ...headers,
+      Authorization: `Basic ${encodedCredentials}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: "grant_type=client_credentials",
   });
 
   if (!res.ok) throw new Error(res.error);

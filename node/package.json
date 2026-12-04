@@ -1,6 +1,6 @@
 {
   "name": "@a2zb/node",
-  "version": "0.100.0-reset",
+  "version": "0.100.1-reset",
   "type": "module",
   "files": [
     "dist"
@@ -11,13 +11,37 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./auth": {
+      "types": "./dist/auth/index.d.ts",
+      "default": "./dist/auth/index.js"
+    },
+    "./email": {
+      "types": "./dist/email/index.d.ts",
+      "default": "./dist/email/index.js"
     }
   },
   "dependencies": {
-    "@a2zb/lib": "workspace:*"
+    "@a2zb/lib": "workspace:*",
+    "@a2zb/types": "workspace:*"
+  },
+  "peerDependencies": {
+    "nodemailer": ">=6",
+    "openid-client": "^6"
+  },
+  "peerDependenciesMeta": {
+    "nodemailer": {
+      "optional": true
+    },
+    "openid-client": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@types/node": "^24",
+    "@types/nodemailer": "^8.0.1",
+    "nodemailer": "^9.0.5",
+    "openid-client": "^6.8.7",
     "typescript": "^6.0.3",
     "vitest": "^4.1.9"
   },
