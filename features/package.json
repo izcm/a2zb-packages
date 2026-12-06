@@ -1,0 +1,77 @@
+{
+  "name": "@a2zb/features",
+  "version": "0.100.0-reset",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./notifications": {
+      "types": "./dist/notifications/index.d.ts",
+      "default": "./dist/notifications/index.js"
+    },
+    "./notifications/server": {
+      "types": "./dist/notifications/server/index.d.ts",
+      "default": "./dist/notifications/server/index.js"
+    },
+    "./notifications/postgres": {
+      "types": "./dist/notifications/postgres/index.d.ts",
+      "default": "./dist/notifications/postgres/index.js"
+    },
+    "./notifications/react": {
+      "types": "./dist/notifications/react/index.d.ts",
+      "default": "./dist/notifications/react/index.js"
+    },
+    "./filtering": {
+      "types": "./dist/filtering/index.d.ts",
+      "default": "./dist/filtering/index.js"
+    },
+    "./filtering/react": {
+      "types": "./dist/filtering/react/index.d.ts",
+      "default": "./dist/filtering/react/index.js"
+    }
+  },
+  "dependencies": {
+    "@a2zb/lib": "workspace:*",
+    "@a2zb/types": "workspace:*"
+  },
+  "peerDependencies": {
+    "@a2zb/postgres": "workspace:^",
+    "@tanstack/react-query": "^5",
+    "drizzle-orm": "^1.0.0-rc.4",
+    "react": "^19"
+  },
+  "peerDependenciesMeta": {
+    "@a2zb/postgres": {
+      "optional": true
+    },
+    "@tanstack/react-query": {
+      "optional": true
+    },
+    "drizzle-orm": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@a2zb/postgres": "workspace:*",
+    "@tanstack/react-query": "^5.101.4",
+    "@testing-library/react": "^16.3.2",
+    "@types/node": "^24",
+    "@types/pg": "^8.21.0",
+    "@types/react": "^19.2.17",
+    "drizzle-orm": "^1.0.0-rc.4",
+    "happy-dom": "^15",
+    "pg": "^8.23.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.9"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc",
+    "test": "vitest run"
+  }
+}

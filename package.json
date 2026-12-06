@@ -17,7 +17,7 @@
     "publish:mongo": "pnpm --filter @a2zb/mongo build && pnpm --filter @a2zb/mongo publish --no-git-checks",
     "publish:postgres": "pnpm --filter @a2zb/postgres build && pnpm --filter @a2zb/postgres publish --no-git-checks --access public",
     "publish:zod": "pnpm --filter @a2zb/zod build && pnpm --filter @a2zb/zod publish --no-git-checks --access public",
-    "publish:notifications": "pnpm --filter @a2zb/notifications build && pnpm --filter @a2zb/notifications publish --no-git-checks --access public",
+    "publish:features": "pnpm --filter @a2zb/features build && pnpm --filter @a2zb/features publish --no-git-checks --access public",
     "publish:all": "pnpm -r build && pnpm -r publish --no-git-checks"
   }
 }

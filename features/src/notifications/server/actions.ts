@@ -1,5 +1,3 @@
-import type { GenerateId } from "@a2zb/node";
-
 import type { MessageRequest, NewNotification } from "../types.js";
 import type { NotificationPort } from "./port.js";
 
@@ -12,7 +10,7 @@ type Deps<TChannel extends string> = {
   notifications: Pick<NotificationPort<TChannel>, "saveBatch" | "update">;
   // runs the callback after the response is sent (eg. Next's `after`)
   later: (cb: () => void) => void;
-  generateId: GenerateId;
+  generateId: () => string;
   // one send function per channel, eg. { email: sendEmail }
   senders: Record<TChannel, Sender<TChannel>>;
   // demo-only: stored as `to` instead of the real recipient when
