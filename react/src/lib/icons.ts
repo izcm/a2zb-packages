@@ -4,3 +4,10 @@
 
 export { X as EscapeX, CornerDownLeft as EnterIcon, Check } from "lucide-react";
 export { Mail, LockKeyhole as Lock } from "lucide-react";
+export {
+  X as Cancel,
+  ChevronDown,
+  ChevronRight,
+  Funnel,
+  Search,
+} from "lucide-react";

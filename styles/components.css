@@ -1,15 +1,4 @@
 @layer components {
-  .hero-title {
-    font-size: var(--text-hero);
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-    font-weight: 800;
-  }
-
-  .hero-kicker {
-    color: var(--muted);
-  }
-
   .btn {
     cursor: pointer;
     display: inline-flex;
@@ -31,34 +20,6 @@
       background 180ms ease,
       color 180ms ease,
       box-shadow 180ms ease;
-  }
-
-  .btn-rounded {
-    border-radius: 1.2rem;
-    border: 1px solid transparent;
-
-    background: transparent;
-    color: var(--muted);
-
-    transition:
-      border-color 140ms ease,
-      background 140ms ease,
-      color 140ms ease,
-      box-shadow 140ms ease;
-  }
-
-  /* hover (subtle hint) */
-  .btn-rounded:hover {
-    border-color: var(--line);
-    color: var(--fg);
-  }
-
-  /* selected */
-  .btn-rounded[data-active="true"] {
-    border-color: color-mix(in oklab, var(--accent) 65%, transparent);
-    color: color-mix(in oklab, var(--accent) 65%, transparent);
-
-    background: color-mix(in oklab, var(--accent) 9%, transparent);
   }
 
   .btn:focus-visible {
@@ -135,71 +96,6 @@
       0 0 16px color-mix(in oklab, var(--accent) 30%, transparent);
   }
 
-  /* === Danger Button (Cancel Order vibe) === */
-
-  .btn-danger {
-    color: color-mix(in oklab, var(--fg) 92%, white 8%);
-    font-weight: 600;
-
-    border-color: color-mix(in oklch, var(--failure) 40%, transparent);
-
-    background: linear-gradient(
-      160deg,
-      color-mix(in oklch, var(--failure) 30%, black 70%),
-      color-mix(in oklch, var(--failure) 22%, black 78%)
-    );
-
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.14),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-      0 2px 6px color-mix(in oklch, var(--failure) 22%, black 78%);
-  }
-
-  /* hover */
-  .btn-danger:hover {
-    border-color: color-mix(in oklch, var(--failure) 70%, transparent);
-
-    background: linear-gradient(
-      160deg,
-      color-mix(in oklch, var(--failure) 38%, black 62%),
-      color-mix(in oklch, var(--failure) 30%, black 70%)
-    );
-
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.18),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.3),
-      0 4px 12px color-mix(in oklch, var(--failure) 30%, black 70%);
-  }
-
-  /* active */
-  .btn-danger:active {
-    transform: translateY(0.5px) scale(0.995);
-
-    background: linear-gradient(
-      160deg,
-      color-mix(in oklch, var(--failure) 32%, black 68%),
-      color-mix(in oklch, var(--failure) 25%, black 75%)
-    );
-
-    border-color: color-mix(in oklch, var(--failure) 60%, transparent);
-
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.12),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.32),
-      0 2px 6px color-mix(in oklch, var(--failure) 26%, black 74%);
-  }
-
-  /* focus */
-  .btn-danger:focus-visible {
-    outline: none;
-    border-color: color-mix(in oklch, var(--failure) 70%, transparent);
-
-    box-shadow:
-      0 0 0 2px var(--ground),
-      0 0 0 5px color-mix(in oklch, var(--failure) 30%, transparent),
-      0 0 14px color-mix(in oklch, var(--failure) 20%, transparent);
-  }
-
   .btn-secondary {
     color: var(--fg);
     border-color: var(--line);
@@ -272,78 +168,11 @@
     box-shadow: 0 0 6px color-mix(in oklab, var(--accent) 18%, transparent);
   }
 
-  @keyframes pulseGlow {
-    0%,
-    100% {
-      opacity: 0.4;
-      text-shadow: 0 0 4px var(--accent);
-    }
-    50% {
-      opacity: 1;
-      text-shadow: 0 0 12px var(--accent);
-    }
-  }
-
-  .token-action {
-    color: var(--accent);
-    cursor: pointer;
-    font-weight: 500;
-    transition:
-      color 200ms ease,
-      text-shadow 200ms ease;
-  }
-
-  .token-action:hover {
-    text-shadow: 0 0 6px currentColor;
-  }
-
-  .hover-lift {
-    transition:
-      border-color 160ms ease,
-      background 160ms ease,
-      box-shadow 160ms ease;
-  }
-
-  .hover-lift:hover {
-    border-color: var(--accent);
-    background: color-mix(in oklab, var(--raised) 40%, transparent);
-  }
-
-  .rounded-border {
-    border: 1px solid;
-    border-color: var(--line);
-    border-radius: 0.5rem;
-  }
-
   .card {
     border: 1px solid;
     border-color: var(--line);
     background-color: var(--raised);
     border-radius: 0.5rem;
     overflow: hidden;
-  }
-
-  .base-row {
-    cursor: pointer;
-    text-align: start;
-    display: flex;
-    align-items: center;
-    transition:
-      background 0.2s ease,
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
-  }
-
-  .base-row:hover {
-    background: linear-gradient(
-      135deg,
-      color-mix(in oklab, var(--accent) 10%, transparent) 0%,
-      color-mix(in oklab, var(--accent) 5%, transparent) 100%
-    );
-  }
-
-  .filter-row[data-active="true"] {
-    border-left: 2px solid var(--accent);
-    background: color-mix(in oklab, var(--accent) 12%, transparent);
   }
 }

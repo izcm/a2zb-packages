@@ -30,3 +30,10 @@ input:focus,
   box-shadow: none;
   border-color: transparent;
 }
+
+@layer base {
+  /* focus ring drawn inside the element — list rows in dropdowns and galleries */
+  .inset-focus:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+}
