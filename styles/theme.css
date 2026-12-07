@@ -38,39 +38,15 @@
   --color-critical: var(--critical);
 
   /* family 2 — not a problem at all, just information: is there anything
-     to act on right now? "neutral" = no, it's done/resolved. These don't
-     rank against family 1. */
+     to act on right now? "neutral" = no, it's done/resolved. "safe" = no,
+     all clear (approved, nothing outstanding). These don't rank against
+     family 1. */
   --color-neutral: var(--neutral);
-
-  /* subtle self-shaded gradients — KPI tiles, bar chart bars */
-  --gradient-critical: linear-gradient(
-    160deg,
-    var(--critical) 0%,
-    color-mix(in oklab, var(--critical) 85%, black) 100%
-  );
-  --gradient-caution: linear-gradient(
-    160deg,
-    var(--caution) 0%,
-    color-mix(in oklab, var(--caution) 85%, black) 100%
-  );
-  --gradient-advisory: linear-gradient(
-    160deg,
-    var(--advisory) 0%,
-    color-mix(in oklab, var(--advisory) 85%, black) 100%
-  );
-  --gradient-neutral: linear-gradient(
-    160deg,
-    var(--neutral) 0%,
-    color-mix(in oklab, var(--neutral) 85%, black) 100%
-  );
+  --color-safe: var(--safe);
 
   --background-image-ground-gradient: var(--ground-gradient);
   --background-image-raised-gradient: var(--raised-gradient);
   --background-image-elevated-gradient: var(--elevated-gradient);
-  --background-image-gradient-critical: var(--gradient-critical);
-  --background-image-gradient-caution: var(--gradient-caution);
-  --background-image-gradient-advisory: var(--gradient-advisory);
-  --background-image-gradient-neutral: var(--gradient-neutral);
 
   /* weak = same base color, --weak-opacity applied (theme-tuned, see below) */
   --success-weak: color-mix(
@@ -149,6 +125,7 @@
   --critical: var(--failure);
 
   --neutral: #8f9aa3;
+  --safe: var(--accent-neutral);
 
   --weak-opacity: 18%;
 
@@ -206,6 +183,7 @@
   --critical: var(--failure);
 
   --neutral: #9aa0c4;
+  --safe: var(--accent-neutral);
 
   --weak-opacity: 18%;
 

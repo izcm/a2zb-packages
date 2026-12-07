@@ -3,3 +3,4 @@
 // and lets us give icons semantic, usage-based names.
 
 export { X as EscapeX, CornerDownLeft as EnterIcon, Check } from "lucide-react";
+export { Mail, LockKeyhole as Lock } from "lucide-react";
