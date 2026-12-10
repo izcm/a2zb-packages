@@ -6,6 +6,8 @@ export { X as EscapeX, CornerDownLeft as EnterIcon, Check } from "lucide-react";
 export { Mail, LockKeyhole as Lock } from "lucide-react";
 export {
   X as Cancel,
+  ArrowLeft,
+  ArrowRight,
   ChevronDown,
   ChevronRight,
   ChevronLeft as Prev,
@@ -13,5 +15,6 @@ export {
   Copy,
   Pencil as Edit,
   Funnel,
+  Play,
   Search,
 } from "lucide-react";

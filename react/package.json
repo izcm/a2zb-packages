@@ -15,6 +15,10 @@
     "./charts": {
       "types": "./dist/components/analytics/charts/index.d.ts",
       "default": "./dist/components/analytics/charts/index.js"
+    },
+    "./lightbox": {
+      "types": "./dist/components/media/lightbox/index.d.ts",
+      "default": "./dist/components/media/lightbox/index.js"
     }
   },
   "dependencies": {
@@ -28,10 +32,14 @@
   "peerDependencies": {
     "react": "^19",
     "recharts": "^3.10.1",
-    "sonner": "^2.0.7"
+    "sonner": "^2.0.7",
+    "yet-another-react-lightbox": "^3.33.1"
   },
   "peerDependenciesMeta": {
     "recharts": {
+      "optional": true
+    },
+    "yet-another-react-lightbox": {
       "optional": true
     }
   },
@@ -51,7 +59,8 @@
     "tsc-alias": "^1.9.1",
     "typescript": "^6.0.3",
     "vite": "^7",
-    "vitest": "^4.1.9"
+    "vitest": "^4.1.9",
+    "yet-another-react-lightbox": "^3.33.1"
   },
   "scripts": {
     "build": "rm -rf dist && tsc && tsc-alias --resolve-full-paths",

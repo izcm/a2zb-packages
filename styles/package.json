@@ -1,6 +1,6 @@
 {
   "name": "@a2zb/styles",
-  "version": "0.100.1-reset",
+  "version": "0.100.2-reset",
   "exports": {
     ".": "./index.css",
     "./*.css": "./*.css"

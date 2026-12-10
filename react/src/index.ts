@@ -5,6 +5,7 @@ export * from "./components/feedback/index.js";
 export * from "./components/filtering/index.js";
 export * from "./components/input/index.js";
 export * from "./components/login/index.js";
+export * from "./components/media/index.js";
 export * from "./components/navigation/index.js";
 export * from "./components/overlays/index.js";
 export * from "./components/workspace/index.js";

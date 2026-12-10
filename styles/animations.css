@@ -106,3 +106,25 @@
 .chip-in {
   animation: chipIn 0.15s ease-out;
 }
+
+@keyframes in-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+
+@keyframes in-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+.in-from-right {
+  animation: in-from-right 180ms ease-out;
+}
+
+.in-from-left {
+  animation: in-from-left 180ms ease-out;
+}
