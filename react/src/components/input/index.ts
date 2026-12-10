@@ -1,3 +1,4 @@
+export * from "./BatchSelect.js";
 export * from "./buttons/index.js";
 export * from "./Checkbox.js";
 export * from "./ColorWheel.js";

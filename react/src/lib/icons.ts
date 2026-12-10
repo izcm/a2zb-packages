@@ -8,6 +8,10 @@ export {
   X as Cancel,
   ChevronDown,
   ChevronRight,
+  ChevronLeft as Prev,
+  ChevronRight as Next,
+  Copy,
+  Pencil as Edit,
   Funnel,
   Search,
 } from "lucide-react";
