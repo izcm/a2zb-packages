@@ -1,0 +1,70 @@
+export type FoldIntoOthersOptions<Row, K extends string> = {
+  /** How many rows not to fold into `Others`. */
+  limit: number;
+  /** Ids to always keep as top rows, so `Others` doesn't change with filters. */
+  topIds?: string[];
+  /** Field to rank by. */
+  rankBy: K;
+  /** When constructing `Others`, loop over `rest` and add the values of these fields. */
+  fieldsToSum: K[];
+  /** The fields of `Others` that are not Id, in K, eg its name / label. */
+  othersLabel: (c: number) => Omit<Row, "id" | K>;
+};
+
+/**
+ * Take an aggregation result and decide what are the top rows
+ * and which rows can be folded into an `Others` group.
+ *
+ * For interactive dashboards, consumer can pass topIds to avoid `Otthers` changing
+ * depending on filters set.
+ *
+ * @param rows - the aggregation result to fold, must have an `id` field
+ * @param options - see {@link FoldIntoOthersOptions}
+ */
+export function foldIntoOthers<
+  K extends string,
+  Row extends { id: string } & Record<K, number>,
+>(
+  rows: Row[],
+  {
+    limit,
+    topIds,
+    rankBy,
+    fieldsToSum,
+    othersLabel,
+  }: FoldIntoOthersOptions<Row, K>,
+) {
+  let top: Row[];
+  let rest: Row[];
+
+  // if topIds is passed, they are kept as top
+  if (topIds) {
+    // go through the rows and find the ones corresponding to topIds
+    top = topIds
+      .map((id) => rows.find((row) => row.id === id))
+      .filter((row): row is Row => row != null);
+    // rest is whatever is in rows that have id not in topIds
+    rest = rows.filter((row) => !topIds.includes(row.id));
+  } else {
+    const sorted = rows.sort((a, b) => b[rankBy] - a[rankBy]);
+    top = sorted.slice(0, limit);
+    rest = sorted.slice(limit);
+  }
+
+  // topIds passed -> never unfold `Others`
+  // if a filter leaves only one row in rest, it still shows as `Others`
+  // instead of becoming its own row, so the groups stay the same across filters
+  // no topIds and rest is 1 row or less -> unfold it into a normal row
+  if (!topIds && rest.length <= 1) return [...top, ...rest];
+
+  // for each field specified, sum values of rows in `rest`
+  const sums = {} as Record<K, number>;
+  for (const field of fieldsToSum) {
+    sums[field] = rest.reduce<number>((acc, curr) => acc + curr[field], 0);
+  }
+
+  // build `Others`
+  const others = { id: "others", ...othersLabel(rest.length), ...sums } as Row;
+
+  return [...top, others];
+}
