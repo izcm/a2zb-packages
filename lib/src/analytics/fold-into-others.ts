@@ -8,7 +8,7 @@ export type FoldIntoOthersOptions<Row, K extends string> = {
   /** When constructing `Others`, loop over `rest` and add the values of these fields. */
   fieldsToSum: K[];
   /** The fields of `Others` that are not Id, in K, eg its name / label. */
-  othersLabel: (c: number) => Omit<Row, "id" | K>;
+  othersFields: (c: number) => Omit<Row, "id" | K>;
 };
 
 /**
@@ -20,6 +20,10 @@ export type FoldIntoOthersOptions<Row, K extends string> = {
  *
  * @param rows - the aggregation result to fold, must have an `id` field
  * @param options - see {@link FoldIntoOthersOptions}
+ * @returns an object with:
+ *   - `rows`: the top rows, then one `Others` row that holds the sums of the folded rows.
+ *     Without `topIds`, if rest has 1 or 0 rows, those rows are returned as normal rows instead.
+ *   - `otherIds`: the ids of the rows folded into `Others` ([] when nothing was folded).
  */
 export function foldIntoOthers<
   K extends string,
@@ -31,7 +35,7 @@ export function foldIntoOthers<
     topIds,
     rankBy,
     fieldsToSum,
-    othersLabel,
+    othersFields,
   }: FoldIntoOthersOptions<Row, K>,
 ) {
   let top: Row[];
@@ -46,7 +50,8 @@ export function foldIntoOthers<
     // rest is whatever is in rows that have id not in topIds
     rest = rows.filter((row) => !topIds.includes(row.id));
   } else {
-    const sorted = rows.sort((a, b) => b[rankBy] - a[rankBy]);
+    // copy the rows and sort so we do not affect the input
+    const sorted = [...rows].sort((a, b) => b[rankBy] - a[rankBy]);
     top = sorted.slice(0, limit);
     rest = sorted.slice(limit);
   }
@@ -55,7 +60,8 @@ export function foldIntoOthers<
   // if a filter leaves only one row in rest, it still shows as `Others`
   // instead of becoming its own row, so the groups stay the same across filters
   // no topIds and rest is 1 row or less -> unfold it into a normal row
-  if (!topIds && rest.length <= 1) return [...top, ...rest];
+  if (!topIds && rest.length <= 1)
+    return { rows: [...top, ...rest], otherIds: [] };
 
   // for each field specified, sum values of rows in `rest`
   const sums = {} as Record<K, number>;
@@ -64,7 +70,7 @@ export function foldIntoOthers<
   }
 
   // build `Others`
-  const others = { id: "others", ...othersLabel(rest.length), ...sums } as Row;
+  const others = { id: "others", ...othersFields(rest.length), ...sums } as Row;
 
-  return [...top, others];
+  return { rows: [...top, others], otherIds: rest.map((item) => item.id) };
 }

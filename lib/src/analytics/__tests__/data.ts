@@ -1,3 +1,5 @@
+import { AggregateByOptions } from "../aggregate.js";
+
 export type Order = {
   id: number;
   city: string;
@@ -7,9 +9,10 @@ export type Order = {
   price: number;
 };
 
-// by city:    Oslo 3, Bergen 3, Trondheim 2
-// by product: coffee 4, tea 2, mug 2
-// by email:   anna 3, ben 3, cara 2
+// orders by city:    Oslo 3, Bergen 3, Trondheim 2
+// orders by product: coffee 4, tea 2, mug 2
+// orders by email:   anna 3, ben 3, cara 2
+// quantity by city:  Oslo 4, Bergen 6, Trondheim 3
 export const testData: Order[] = [
   {
     id: 1,
@@ -76,3 +79,26 @@ export const testData: Order[] = [
     price: 90,
   },
 ];
+
+export const sumQuantityByCity: AggregateByOptions<
+  Order,
+  string,
+  { city: string; quantity: number }
+> = {
+  getKey: (o) => o.city,
+  create: (o) => ({ city: o.city, quantity: 0 }),
+  aggregate: (entry, o) => (entry.quantity += o.quantity),
+};
+
+export const sumQuantityAndPriceByCity: AggregateByOptions<
+  Order,
+  string,
+  { city: string; quantity: number; price: number }
+> = {
+  getKey: (o) => o.city,
+  create: (o) => ({ city: o.city, quantity: 0, price: 0 }),
+  aggregate: (entry, o) => {
+    entry.quantity += o.quantity;
+    entry.price += o.price;
+  },
+};

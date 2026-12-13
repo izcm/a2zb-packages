@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { Order, testData } from "./data.js";
+import { Order, sumQuantityByCity, testData } from "./data.js";
 import { aggregateBy, type AggregateByOptions } from "../aggregate.js";
 
 describe("aggregateBy", () => {
@@ -9,16 +9,6 @@ describe("aggregateBy", () => {
     field: "price" | "quantity",
   ) =>
     testData.filter(filterClause).reduce((acc, curr) => acc + curr[field], 0);
-
-  const sumQuantityByCity: AggregateByOptions<
-    Order,
-    string,
-    { city: string; quantity: number }
-  > = {
-    getKey: (o) => o.city,
-    create: (o) => ({ city: o.city, quantity: 0 }),
-    aggregate: (entry, o) => (entry.quantity += o.quantity),
-  };
 
   it("groups items by key", () => {
     const result = aggregateBy(testData, {
