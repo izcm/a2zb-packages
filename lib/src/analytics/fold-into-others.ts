@@ -18,12 +18,25 @@ export type FoldIntoOthersOptions<Row, K extends string> = {
  * For interactive dashboards, consumer can pass topIds to avoid `Otthers` changing
  * depending on filters set.
  *
+ * If `topIds` covers every row, you still get an `Others` row with sums of 0.
+ * This is on purpose, so the dashboard keeps the same groups when filters change.
+ *
  * @param rows - the aggregation result to fold, must have an `id` field
  * @param options - see {@link FoldIntoOthersOptions}
  * @returns an object with:
  *   - `rows`: the top rows, then one `Others` row that holds the sums of the folded rows.
  *     Without `topIds`, if rest has 1 or 0 rows, those rows are returned as normal rows instead.
  *   - `otherIds`: the ids of the rows folded into `Others` ([] when nothing was folded).
+ * @example
+ * // rows: oslo 4, bergen 6, trondheim 3
+ * foldIntoOthers(rows, {
+ *   limit: 1,
+ *   rankBy: "quantity",
+ *   fieldsToSum: ["quantity"],
+ *   othersFields: (count) => ({ city: `Others ${count}` }),
+ * });
+ * // rows: [bergen 6, others 7]
+ * // otherIds: ["oslo", "trondheim"]
  */
 export function foldIntoOthers<
   K extends string,
