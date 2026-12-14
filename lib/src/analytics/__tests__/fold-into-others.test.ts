@@ -148,9 +148,40 @@ describe("foldIntoOthers", () => {
   });
 
   describe("`otherIds`", () => {
-    it("holds the ids of the rows folded into `Others`");
-    it("holds every id not in `topIds` when `topIds` are passed");
-    it("is [] when `topIds` are passed and rest is empty");
-    it("is [] when rest is unfolded");
+    it("holds the ids of the rows folded into `Others`", () => {
+      expect(
+        foldIntoOthers(aggregatedData, {
+          ...foldByQuantity,
+          limit: 0,
+        }).otherIds,
+      ).toEqual(expect.arrayContaining(["oslo", "trondheim", "bergen"]));
+    });
+
+    it("holds every id not in `topIds` when `topIds` are passed", () => {
+      expect(
+        foldIntoOthers(aggregatedData, {
+          ...foldByQuantity,
+          topIds: ["oslo"],
+        }).otherIds,
+      ).toEqual(expect.arrayContaining(["trondheim", "bergen"]));
+    });
+
+    it("is [] when `topIds` are passed and rest is empty", () => {
+      expect(
+        foldIntoOthers(aggregatedData, {
+          ...foldByQuantity,
+          topIds: ["oslo", "trondheim", "bergen"],
+        }).otherIds,
+      ).toEqual([]);
+    });
+
+    it.each([
+      ["1 row", 2],
+      ["0 rows", 3],
+    ])("is [] when rest is unfolded with %s", (_rest, limit) => {
+      expect(
+        foldIntoOthers(aggregatedData, { ...foldByQuantity, limit }).otherIds,
+      ).toEqual([]);
+    });
   });
 });
