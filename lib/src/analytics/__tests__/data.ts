@@ -13,6 +13,7 @@ export type Order = {
 // orders by product: coffee 4, tea 2, mug 2
 // orders by email:   anna 3, ben 3, cara 2
 // quantity by city:  Oslo 4, Bergen 6, Trondheim 3
+// price by city:     Oslo 305, Bergen 245, Trondheim 240
 export const testData: Order[] = [
   {
     id: 1,
