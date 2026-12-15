@@ -5,8 +5,8 @@ import { capitalize } from "@a2zb/lib";
 import { cn } from "@/lib/utils/cn.js";
 import { Cancel, ChevronDown, Search } from "@/lib/icons.js";
 
-import { Checkbox } from "../input/Checkbox.js";
-import { Dropdown } from "../dropdowns/Dropdown.js";
+import { Checkbox } from "@/components/input/Checkbox.js";
+import { Dropdown } from "@/components/dropdowns/Dropdown.js";
 
 // popover look shared by a chip's value list and FilterBar's "+ Add filter"
 // list. No rounded-lg / border color here on purpose: Popover's own

@@ -2,9 +2,9 @@ import { ComponentProps, ReactNode, useState } from "react";
 import { cn } from "@/lib/utils/cn.js";
 import { Lock, Mail } from "@/lib/icons.js";
 
-import { Spinner } from "../feedback/Spinner.js";
-import { rejectWith } from "../feedback/toast.js";
-import { TextInput } from "../input/TextInput.js";
+import { Spinner } from "@/components/feedback/Spinner.js";
+import { rejectWith } from "@/components/feedback/toast.js";
+import { TextInput } from "@/components/input/TextInput.js";
 
 export type OIDCProvider = {
   label: ReactNode;

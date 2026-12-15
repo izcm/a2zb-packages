@@ -13,8 +13,8 @@
       "default": "./dist/index.js"
     },
     "./charts": {
-      "types": "./dist/components/dashboard/charts/index.d.ts",
-      "default": "./dist/components/dashboard/charts/index.js"
+      "types": "./dist/blocks/dashboard/charts/index.d.ts",
+      "default": "./dist/blocks/dashboard/charts/index.js"
     },
     "./lightbox": {
       "types": "./dist/components/media/lightbox/index.d.ts",

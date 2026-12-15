@@ -87,6 +87,7 @@ export function Table<T>({
             <tr
               key={row.id}
               onClick={() => onRowClick?.(row)}
+              data-clickable={onRowClick ? true : undefined}
               data-selected={selected || undefined}
               data-dimmed={!active || undefined}
             >

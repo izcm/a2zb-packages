@@ -2,9 +2,9 @@ import { ReactNode, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils/cn.js";
 
-import { BatchSelect, type BatchAction } from "../input/BatchSelect.js";
-import { Checkbox } from "../input/Checkbox.js";
-import { Pagination } from "../navigation/Pagination.js";
+import { BatchSelect, type BatchAction } from "@/components/input/BatchSelect.js";
+import { Checkbox } from "@/components/input/Checkbox.js";
+import { Pagination } from "@/components/navigation/Pagination.js";
 
 import { WorkspaceLayout } from "./WorkspaceLayout.js";
 import { WorkspacePanel } from "./WorkspacePanel.js";

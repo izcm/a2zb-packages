@@ -1,5 +1,5 @@
-/* opt-in look for <Table> from @a2zb/react: <Table className="data-table" />
-   data-selected / data-dimmed / data-empty are set by Table itself */
+/* opt-in table look: <Table className="data-table" /> from @a2zb/react, or a plain <table>.
+   Table sets data-clickable / data-selected / data-dimmed / data-empty itself */
 @layer components {
   .data-table {
     font-size: 0.875rem;
@@ -24,15 +24,31 @@
       color: var(--subtle);
     }
 
-    tbody tr {
+    [data-empty] {
+      color: var(--subtle);
+    }
+
+    /* rows with an onRowClick */
+    tbody tr[data-clickable] {
       cursor: pointer;
       border-left: 3px solid transparent;
       transition:
-        color 150ms ease,
         background-color 150ms ease,
         border-color 150ms ease;
+
+      /* only devices that can hover, so a tap doesn't leave the color stuck */
+      @media (hover: hover) {
+        &:hover {
+          background-color: color-mix(in oklab, var(--fg) 4%, transparent);
+        }
+
+        &[data-dimmed]:hover {
+          opacity: 0.8;
+        }
+      }
     }
 
+    /* selection — after clickable, so it can color the left border */
     tbody tr[data-selected] {
       border-left-color: color-mix(in oklab, var(--fg) 40%, transparent);
       background-color: color-mix(in oklab, var(--accent) 4%, transparent);
@@ -40,21 +56,6 @@
 
     tbody tr[data-dimmed] {
       opacity: 0.5;
-    }
-
-    /* after the state rules, so hover also shows on a selected row */
-    @media (hover: hover) {
-      tbody tr:hover {
-        background-color: color-mix(in oklab, var(--fg) 4%, transparent);
-      }
-
-      tbody tr[data-dimmed]:hover {
-        opacity: 0.8;
-      }
-    }
-
-    [data-empty] {
-      color: var(--subtle);
     }
   }
 }
