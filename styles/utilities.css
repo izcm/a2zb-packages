@@ -35,6 +35,16 @@
   @apply aria-disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:cursor-not-allowed;
 }
 
+/* hides the scrollbar, the element still scrolls */
+@utility scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* extra-wide letter-spacing beyond tailwind's tracking-widest (0.1em) */
 .tracking-lg {
   letter-spacing: 0.04em;

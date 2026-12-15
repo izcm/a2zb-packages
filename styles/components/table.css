@@ -1,0 +1,60 @@
+/* opt-in look for <Table> from @a2zb/react: <Table className="data-table" />
+   data-selected / data-dimmed / data-empty are set by Table itself */
+@layer components {
+  .data-table {
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+
+    th,
+    td {
+      height: 3rem;
+    }
+
+    th {
+      font-weight: 400;
+      text-align: start;
+    }
+
+    tr {
+      border-bottom: 1px solid var(--color-extra-faint);
+    }
+
+    thead tr {
+      font-size: 13px;
+      color: var(--subtle);
+    }
+
+    tbody tr {
+      cursor: pointer;
+      border-left: 3px solid transparent;
+      transition:
+        color 150ms ease,
+        background-color 150ms ease,
+        border-color 150ms ease;
+    }
+
+    tbody tr[data-selected] {
+      border-left-color: color-mix(in oklab, var(--fg) 40%, transparent);
+      background-color: color-mix(in oklab, var(--accent) 4%, transparent);
+    }
+
+    tbody tr[data-dimmed] {
+      opacity: 0.5;
+    }
+
+    /* after the state rules, so hover also shows on a selected row */
+    @media (hover: hover) {
+      tbody tr:hover {
+        background-color: color-mix(in oklab, var(--fg) 4%, transparent);
+      }
+
+      tbody tr[data-dimmed]:hover {
+        opacity: 0.8;
+      }
+    }
+
+    [data-empty] {
+      color: var(--subtle);
+    }
+  }
+}

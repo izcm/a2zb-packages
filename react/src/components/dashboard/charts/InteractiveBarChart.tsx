@@ -156,7 +156,7 @@ export function InteractiveBarChart<T>({
     <>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={chartData} barCategoryGap="30%">
-          <CartesianGrid vertical={false} stroke="var(--extra-faint)" />
+          <CartesianGrid vertical={false} stroke="var(--color-extra-faint)" />
           <XAxis
             dataKey={dataKey}
             axisLine={false}

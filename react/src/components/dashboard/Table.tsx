@@ -1,7 +1,5 @@
 import { type ComponentProps, type ReactElement, type ReactNode } from "react";
 
-import { cn } from "@/lib/utils/cn.js";
-
 type TableRow<T> = {
   id: string;
   label: ReactNode;
@@ -28,10 +26,6 @@ type TableProps<T> = Omit<ComponentProps<"table">, "children"> & {
   onRowClick?: (row: TableRow<T>) => void;
 };
 
-// base <th> styling — spread onto each header you pass in, e.g.
-// <th key="due" className={cn(th, "w-20")}>Due</th>
-export const th = "font-normal text-start";
-
 // plain <th> per label, no className — for callers that don't need
 // per-column width/styling control and just want the labels rendered.
 export function defaultHeaders(labels: string[]): ReactNode[] {
@@ -40,6 +34,8 @@ export function defaultHeaders(labels: string[]): ReactNode[] {
 
 // remember: to hide cells pass (here third)
 // classname: "[&_tr>*:nth-child(3)]:hidden md:[&_tr>*:nth-child(3)]:table-cell"
+
+// unstyled by default — pass className="data-table" (from @a2zb/styles) for the standard look
 export function Table<T>({
   rows,
   headers,
@@ -60,12 +56,9 @@ export function Table<T>({
       relevantColumns.includes(key),
     );
   return (
-    <table
-      {...props}
-      className={cn("text-sm [&_th]:h-12 [&_td]:h-12", className)}
-    >
+    <table {...props} className={className}>
       <thead>
-        <tr className="border-b border-extra-faint text-[13px] text-subtle">
+        <tr>
           {/* passing headers as react node so we easier can set width on columns */}
           {headers}
         </tr>
@@ -85,7 +78,7 @@ export function Table<T>({
             ? getCells(stats, isRelevant)
             : // asssumes first header is the row label
               headers.slice(1).map((_, i) => (
-                <span key={i} className="text-subtle">
+                <span key={i} data-empty>
                   —
                 </span>
               ));
@@ -94,15 +87,8 @@ export function Table<T>({
             <tr
               key={row.id}
               onClick={() => onRowClick?.(row)}
-              className={cn(
-                "cursor-pointer border-b border-extra-faint transition-colors",
-                "hover:bg-fg/4",
-                "border-l-3 border-l-transparent",
-
-                selected && "border-l-3 border-l-fg/40 bg-accent/4",
-
-                hasSelection && !selected && "opacity-50 hover:opacity-80",
-              )}
+              data-selected={selected || undefined}
+              data-dimmed={!active || undefined}
             >
               <td>{row.label}</td>
               {cells.map((cell, i) => (

@@ -1,0 +1,9 @@
+@layer components {
+  .card {
+    border: 1px solid;
+    border-color: var(--line);
+    background-color: var(--raised);
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+}
