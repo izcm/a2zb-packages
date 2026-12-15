@@ -1,23 +1,50 @@
 {
   "name": "@a2zb/blockchain",
-  "version": "0.100.0-reset",
+  "version": "0.100.1-reset",
   "type": "module",
   "files": [
     "dist"
   ],
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "exports": {
+    "./viem": {
+      "types": "./dist/viem/index.d.ts",
+      "default": "./dist/viem/index.js"
+    },
+    "./wagmi": {
+      "types": "./dist/wagmi/index.d.ts",
+      "default": "./dist/wagmi/index.js"
+    }
+  },
   "peerDependencies": {
-    "viem": "^2"
+    "@tanstack/query-core": "^5",
+    "react": "^19",
+    "viem": "^2",
+    "wagmi": "^2"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/query-core": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "wagmi": {
+      "optional": true
+    }
   },
   "dependencies": {
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@tanstack/query-core": "^5.101.2",
     "@types/node": "^24",
+    "@types/react": "^19.2.17",
+    "jsdom": "^29.1.1",
+    "react": "^19.2.7",
     "typescript": "^6.0.3",
     "viem": "^2",
-    "vitest": "^4.1.9"
+    "vitest": "^4.1.9",
+    "wagmi": "^2"
   },
   "scripts": {
     "build": "rm -rf dist && tsc",

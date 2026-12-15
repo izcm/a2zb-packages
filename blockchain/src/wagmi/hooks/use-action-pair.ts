@@ -9,7 +9,7 @@ import {
   ReadFunctionName,
   WriteAction,
   WriteFunctionName,
-} from "@a2zb/viem";
+} from "../../viem/index.js";
 
 type ActionPair<
   TReadAbi extends Abi,

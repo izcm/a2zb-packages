@@ -1,7 +1,7 @@
 import { Abi, BaseError, ContractFunctionName, Hex } from "viem";
 import { useAccount, usePublicClient, useWriteContract } from "wagmi";
 
-import { WriteAction } from "@a2zb/viem";
+import { WriteAction } from "../../viem/index.js";
 
 type PayableStatus = "payable" | "nonpayable";
 

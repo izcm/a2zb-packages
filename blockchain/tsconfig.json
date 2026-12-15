@@ -3,9 +3,11 @@
     "strict": true,
     "module": "NodeNext",
     "target": "ES2022",
+    "jsx": "react-jsx",
     "outDir": "dist",
     "rootDir": "src",
     "declaration": true,
+    "skipLibCheck": true,
     "types": ["node"]
   },
   "include": ["src"]
