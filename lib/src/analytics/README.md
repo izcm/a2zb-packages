@@ -9,6 +9,7 @@ Plain data in, plain data out: it does not fetch, filter or render anything.
 | --------------------------------------------- | ----------------------------------------- |
 | Count how often each value of a field occurs  | [`countFieldValues`](./count.ts)          |
 | Group items and calculate something per group | [`aggregateBy`](./aggregate.ts)           |
+| Count each value of a field, per group        | [`countByGroup`](./count-by-group.ts)     |
 | Keep the top rows and merge the rest into one | [`foldIntoOthers`](./fold-into-others.ts) |
 
 Parameters, edge cases and small examples are in each function's doc comment.

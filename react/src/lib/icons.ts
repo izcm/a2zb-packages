@@ -15,6 +15,7 @@ export {
   Copy,
   Pencil as Edit,
   Funnel,
+  Info,
   Play,
   Search,
 } from "lucide-react";

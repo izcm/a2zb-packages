@@ -1,4 +1,4 @@
-export * from "./components/analytics/index.js";
+export * from "./components/dashboard/index.js";
 export * from "./components/data-display/index.js";
 export * from "./components/dropdowns/index.js";
 export * from "./components/feedback/index.js";
