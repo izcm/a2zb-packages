@@ -12,7 +12,7 @@ Everything else is an optional peer. Install it yourself, only for the subpaths 
 
 | subpath | install yourself |
 |---|---|
-| `notifications`, `notifications/server`, `filtering`, `analytics` | nothing |
+| `notifications`, `notifications/server`, `filtering`, `dashboard` | nothing |
 | `notifications/postgres` | `@a2zb/postgres`, `drizzle-orm` (and `pg`) |
 | `notifications/react` | `react`, `@tanstack/react-query` |
 | `filtering/react` | `react` |
