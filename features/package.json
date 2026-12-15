@@ -22,6 +22,10 @@
       "types": "./dist/notifications/react/index.d.ts",
       "default": "./dist/notifications/react/index.js"
     },
+    "./analytics": {
+      "types": "./dist/analytics/index.d.ts",
+      "default": "./dist/analytics/index.js"
+    },
     "./filtering": {
       "types": "./dist/filtering/index.d.ts",
       "default": "./dist/filtering/index.js"

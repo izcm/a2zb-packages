@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { getSelectedIds } from "../get-selected-ids.js";
 import type { Filter } from "../types.js";
 
 // filter state + the toggle logic for it, generic over the item type — one
@@ -69,14 +70,10 @@ export function useFilters<T>(initialFilters: Filter<T>[] = []) {
     otherIds: string[],
     buildPredicate: (id: string) => (item: T) => boolean,
   ) {
-    const currentIds =
-      filters.find((filter) => filter.id === filterId)?.predicates.map(
-        (p) => p.id,
-      ) ?? [];
+    const currentIds = getSelectedIds(filters, filterId);
 
     const someSelected =
-      otherIds.length > 0 &&
-      otherIds.some((id) => currentIds.includes(id));
+      otherIds.length > 0 && otherIds.some((id) => currentIds.includes(id));
 
     setFilters((current) => {
       // strip any of otherIds that are already selected — a clean slate
@@ -104,8 +101,8 @@ export function useFilters<T>(initialFilters: Filter<T>[] = []) {
       // individually) survived the strip above untouched; rescue it here
       // before the line below discards the whole entry to rebuild it.
       const survivors =
-        withoutOtherIds.find((filter) => filter.id === filterId)
-          ?.predicates ?? [];
+        withoutOtherIds.find((filter) => filter.id === filterId)?.predicates ??
+        [];
 
       const newPredicates = otherIds.map((id) => ({
         id,
