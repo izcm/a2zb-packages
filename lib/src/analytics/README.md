@@ -14,13 +14,14 @@ Plain data in, plain data out: it does not fetch, filter or render anything.
 
 Parameters, edge cases and small examples are in each function's doc comment.
 
+`countFieldValues` counts over all items at once. `countByGroup` does the same count, but separately for each group, eg orders per status in each city.
+
 ## Shared concepts
+
+Words used in this README and in the doc comments.
 
 - **Item**: one raw record, eg an order.
 - **Row**: one group after aggregation, eg all orders in Oslo.
-
-The next concepts are relevant when using `foldIntoOthers`.
-
 - **Row id**: a unique name for the row, eg `"Oslo"`.
 - **Others**: all the rows that are not top rows, added together into one row. Its id is always `"others"`.
 

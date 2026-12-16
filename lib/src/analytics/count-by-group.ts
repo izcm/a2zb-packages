@@ -5,10 +5,13 @@ export type CountByGroupOptions<T, G, V extends string> = {
   getGroup: (item: T) => G;
   /** The value to count, eg the status of an order. */
   getValue: (item: T) => V;
-  /** Every value there is, so a value with no items is 0 and not missing. */
+  /**
+   * The values to count. A value with no items is 0 and not missing.
+   * Items with any other value are skipped, also in `total`.
+   */
   values: readonly V[];
   /** Show exactly these groups, in this order, also the ones with no items. */
-  allGroups?: G[];
+  groups?: G[];
 };
 
 /** The group's own fields, the total, and one count per value. */
@@ -19,6 +22,17 @@ export type CountRow<G, V extends string> = G & { total: number } & Record<
 
 /**
  * Groups items, and counts how often each value occurs in every group.
+ *
+ * Only items with one of the `values` are counted. Other items are skipped, also in
+ * `total`. This is on purpose, so `total` is always the sum of the counts next to it.
+ * If `total` should include every item, pass every value.
+ *
+ * Without `groups`, every group in `items` gets a row, even if all its counts are 0.
+ * With `groups`, you get exactly those groups, even if they have no items.
+ * - if you include a group with no items, it gets a row where all counts are 0.
+ *
+ * `groups` decides which groups get a row. Leave it out to get every group in `items`.
+ * `values` decides which values are counted.
  *
  * @param items - the items to count
  * @param options - see {@link CountByGroupOptions}
@@ -33,10 +47,22 @@ export type CountRow<G, V extends string> = G & { total: number } & Record<
  * //   { id: "oslo", total: 3, sent: 2, returned: 1 },
  * //   { id: "bergen", total: 1, sent: 1, returned: 0 },
  * // ]
+ *
+ * @example
+ * // same orders, but only "sent" is passed: oslo's returned order is not in `total`
+ * countByGroup(orders, {
+ *   getGroup: (order) => ({ id: order.city }),
+ *   getValue: (order) => order.status,
+ *   values: ["sent"],
+ * });
+ * // [
+ * //   { id: "oslo", total: 2, sent: 2 },
+ * //   { id: "bergen", total: 1, sent: 1 },
+ * // ]
  */
 export function countByGroup<T, G extends { id: string }, V extends string>(
   items: T[],
-  { getGroup, getValue, values, allGroups }: CountByGroupOptions<T, G, V>,
+  { getGroup, getValue, values, groups }: CountByGroupOptions<T, G, V>,
 ): CountRow<G, V>[] {
   const emptyRow = (group: G) =>
     ({
@@ -49,14 +75,17 @@ export function countByGroup<T, G extends { id: string }, V extends string>(
     getKey: (item) => getGroup(item).id,
     create: (item) => emptyRow(getGroup(item)),
     aggregate: (row, item) => {
+      const value = getValue(item);
+      if (!values.includes(value)) return;
+
       row.total++;
-      row[getValue(item)]++;
+      row[value]++;
     },
   });
 
-  // allGroups: show exactly these groups, also the empty ones
-  return allGroups
-    ? allGroups.map(
+  // groups: show exactly these groups, also the empty ones
+  return groups
+    ? groups.map(
         (group) => rows.find((row) => row.id === group.id) ?? emptyRow(group),
       )
     : rows;
