@@ -1,5 +1,4 @@
-/** The value types countFieldValues can count. */
-type Countable = string | number | boolean;
+import type { Countable } from "./types.js";
 
 /** The fields of T that hold a string, number or boolean. */
 type CountableKeys<T> = {

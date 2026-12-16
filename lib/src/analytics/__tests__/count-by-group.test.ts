@@ -1,7 +1,8 @@
 import { describe, it } from "vitest";
 
 describe("countByGroup", () => {
-  it("counts each value of a field, per group");
+  it("counts each value of a field, per group", () => {});
+
   it("sets total to the sum of the counts");
   it("copies every field returned by `getGroup` onto the group's row");
   it("returns [] for empty input");

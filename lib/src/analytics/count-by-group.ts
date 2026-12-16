@@ -1,6 +1,7 @@
 import { aggregateBy } from "./aggregate.js";
+import { Countable } from "./types.js";
 
-export type CountByGroupOptions<T, G, V extends string> = {
+export type CountByGroupOptions<T, G, V extends Countable> = {
   /** The group an item belongs to. Its fields end up on the row. */
   getGroup: (item: T) => G;
   /** The value to count, eg the status of an order. */
@@ -15,8 +16,8 @@ export type CountByGroupOptions<T, G, V extends string> = {
 };
 
 /** The group's own fields, the total, and one count per value. */
-export type CountRow<G, V extends string> = G & { total: number } & Record<
-    V,
+export type CountRow<G, V extends Countable> = G & { total: number } & Record<
+    `${V}`,
     number
   >;
 
@@ -29,10 +30,9 @@ export type CountRow<G, V extends string> = G & { total: number } & Record<
  *
  * Without `groups`, every group in `items` gets a row, even if all its counts are 0.
  * With `groups`, you get exactly those groups, even if they have no items.
- * - if you include a group with no items, it gets a row where all counts are 0.
  *
- * `groups` decides which groups get a row. Leave it out to get every group in `items`.
- * `values` decides which values are counted.
+ * Values can be strings, numbers or booleans, the same as in `countFieldValues`.
+ * In the returned rows, the values become string keys, eg `"5"`.
  *
  * @param items - the items to count
  * @param options - see {@link CountByGroupOptions}
@@ -59,8 +59,19 @@ export type CountRow<G, V extends string> = G & { total: number } & Record<
  * //   { id: "oslo", total: 2, sent: 2 },
  * //   { id: "bergen", total: 1, sent: 1 },
  * // ]
+ *
+ * @example
+ * // how many reviews each product got per star rating
+ * countByGroup(reviews, {
+ *   getGroup: (review) => ({ id: review.product }),
+ *   getValue: (review) => review.stars,
+ *   values: [1, 2, 3, 4, 5],
+ * });
+ * // [
+ * //   { id: "coffee", total: 3, "1": 0, "2": 0, "3": 0, "4": 1, "5": 2 },
+ * // ]
  */
-export function countByGroup<T, G extends { id: string }, V extends string>(
+export function countByGroup<T, G extends { id: string }, V extends Countable>(
   items: T[],
   { getGroup, getValue, values, groups }: CountByGroupOptions<T, G, V>,
 ): CountRow<G, V>[] {
@@ -79,7 +90,7 @@ export function countByGroup<T, G extends { id: string }, V extends string>(
       if (!values.includes(value)) return;
 
       row.total++;
-      row[value]++;
+      row[`${value}`]++;
     },
   });
 
