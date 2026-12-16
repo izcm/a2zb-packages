@@ -75,6 +75,10 @@ export function countByGroup<T, G extends { id: string }, V extends Countable>(
   items: T[],
   { getGroup, getValue, values, groups }: CountByGroupOptions<T, G, V>,
 ): CountRow<G, V>[] {
+  // `aggregateBy` needs the instructions on how to create an empty row
+  // here an empty row will include all the fields `getGroup` contains, (`id` is mandatory)
+  // then, for each value in `values`, the empty row gets a field
+  // with that value as its key and a count of 0, eg `coffee: 0`
   const emptyRow = (group: G) =>
     ({
       ...group,
@@ -82,6 +86,15 @@ export function countByGroup<T, G extends { id: string }, V extends Countable>(
       ...Object.fromEntries(values.map((value) => [value, 0])),
     }) as CountRow<G, V>;
 
+  // `getKey` is set to `getGroup` since it is the identifier of a single row
+  // `emptyRow` initializes what an empty row looks like, all counts set to 0
+  // `aggregate`:
+  // `getValue` is passed by the consumer and points to the field to count, eg `product`.
+  //  whatever is in that field, eg "coffee", becomes a key in the group's row,
+  //  and the number next to it is how many items in the group had it:
+  //
+  //   items in Bergen:  "coffee", "coffee", "tea"
+  //   Bergen's row:     { id: "Bergen", total: 3, coffee: 2, tea: 1 }
   const rows = aggregateBy(items, {
     getKey: (item) => getGroup(item).id,
     create: (item) => emptyRow(getGroup(item)),

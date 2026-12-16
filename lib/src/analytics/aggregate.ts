@@ -42,9 +42,11 @@ export function aggregateBy<T, K, R>(
 
   for (const item of items) {
     const key = getKey(item);
-    // key exists ? get entry  : make a new entry
+    // key exists ? get entry : make a new entry
     const entry = groups.get(key) ?? create(item);
 
+    // consumer decides what aggregating looks like
+    // it can be counting, doing a summaztion, or any other operation.
     aggregate(entry, item);
     groups.set(key, entry);
   }
