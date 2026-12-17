@@ -51,5 +51,6 @@ export function aggregateBy<T, K, R>(
     groups.set(key, entry);
   }
 
+  // no items => `groups` is an empty map => returns []
   return [...groups.values()];
 }

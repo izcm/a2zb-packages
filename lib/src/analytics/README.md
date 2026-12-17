@@ -12,6 +12,8 @@ Plain data in, plain data out: it does not fetch, filter or render anything.
 | Count each value of a field, per group        | [`countByGroup`](./count-by-group.ts)     |
 | Keep the top rows and merge the rest into one | [`foldIntoOthers`](./fold-into-others.ts) |
 
+`countByGroup` is `aggregateBy` with the counting already written: every value in `values` starts at 0, and each item adds 1. Use it instead of writing that `create` and `aggregate` yourself.
+
 Parameters, edge cases and small examples are in each function's doc comment.
 
 `countFieldValues` counts over all items at once. `countByGroup` does the same count, but separately for each group, eg orders per status in each city.
@@ -97,6 +99,37 @@ const { rows, otherIds } = foldIntoOthers(cities, options);
 // Others is clicked: keep only the orders from those cities
 // (the row id is the city here, so we compare with order.city)
 const othersOrders = orders.filter((order) => otherIds.includes(order.city));
+```
+
+### Count the same values in several tables or charts
+
+**When:** a dashboard counts the same values (eg order status) in several places,
+but grouped differently (eg per city in a table, per month in a chart).
+
+**How:**
+
+1. Put the values in one list.
+2. Call `countByGroup` once per table or chart. Only `getGroup` is different.
+3. Pass `groups` if groups with no items should show too, eg every month in a chart.
+
+**Example:** a dashboard shows how many orders were sent and returned, per city in a
+table and per month in a chart. Both count the same thing, only `getGroup` is different:
+
+```ts
+const STATUSES = ["sent", "returned"] as const;
+
+const perCity = countByGroup(orders, {
+  getGroup: (order) => ({ id: order.city }),
+  getValue: (order) => order.status,
+  values: STATUSES,
+});
+
+const perMonth = countByGroup(orders, {
+  getGroup: (order) => ({ id: order.month }),
+  getValue: (order) => order.status,
+  values: STATUSES,
+  groups: [{ id: "jan" }, { id: "feb" }, { id: "mar" }],
+});
 ```
 
 ## Related
