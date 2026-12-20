@@ -128,4 +128,4 @@ const onRowClick = (id: string) =>
 
 - [`@a2zb/lib` analytics](../../../lib/src/analytics/README.md): `aggregateBy` and `foldIntoOthers` are one way to make the rows
 - `@a2zb/features/filtering`: `useFilters` (from `filtering/react`) holds the filters
-- `@a2zb/react`: `Table` shows the rows, with `tableSelectedIds` as `selectedIds`
+- `@a2zb/react`: `Table` shows the rows, with `selectedRowIds` as `selectedIds`

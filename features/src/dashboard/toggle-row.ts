@@ -15,11 +15,11 @@ export function toggleRow<T>(
   id: string,
   { filterId, breakdown, buildPredicate, actions }: ToggleRowOptions<T>,
 ) {
-  const { allRows, otherIds, tableSelectedIds } = breakdown;
+  const { allRows, otherIds, selectedRowIds } = breakdown;
   const allIds = allRows.map((row) => row.id);
 
   // everything selected = no filter
-  if (isLastToSelect(id, tableSelectedIds, allIds)) {
+  if (isLastToSelect(id, selectedRowIds, allIds)) {
     actions.removeFilter(filterId);
   } else if (id === "others") {
     actions.toggleOthers(filterId, otherIds, buildPredicate);
