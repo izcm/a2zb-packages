@@ -15,7 +15,7 @@ export type FoldIntoOthersOptions<Row, K extends string> = {
  * Take an aggregation result and decide what are the top rows
  * and which rows can be folded into an `Others` group.
  *
- * For interactive dashboards, consumer can pass topIds to avoid `Otthers` changing
+ * For interactive dashboards, consumer can pass topIds to avoid `Others` changing
  * depending on filters set.
  *
  * If `topIds` covers every row, you still get an `Others` row with sums of 0.

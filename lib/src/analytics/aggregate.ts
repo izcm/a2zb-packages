@@ -1,10 +1,9 @@
 export type AggregateByOptions<T, K, R> = {
-  // how to derive the group key from an item, eg timeBucket
+  /** The group an item belongs to, eg its city. */
   getKey: (item: T) => K;
-  // fresh entry for a key seen for the first time,
-  // eg: { timeBucket: "1-7 days"; success: 0; failure: 0; }
+  /** An empty row for a new group, eg `{ city: "Oslo", quantity: 0 }`. */
   create: (item: T) => R;
-  // fold an item into its group's entry
+  /** Adds an item to its group's row. Change the row directly, the return value is ignored. */
   aggregate: (entry: R, item: T) => void;
 };
 
