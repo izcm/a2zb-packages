@@ -1,19 +1,41 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 
 import { buildDimensionBreakdown } from "../build-dimension-breakdown.js";
 import { onlyTea, selectCities } from "./data.js";
 
 describe("buildDimensionBreakdown", () => {
+  const makeAggregate = () =>
+    vi.fn(() => ({
+      rows: [
+        { id: "bergen" },
+        { id: "oslo" },
+        { id: "trondheim" },
+        { id: "others" },
+      ],
+      otherIds: ["moss", "stavanger"],
+    }));
+
   it("returns `otherIds` exactly as `aggregate` returns them", () => {
-    const aggregate = () => ({ rows: [], otherIds: ["moss", "stavanger"] });
-    const result = buildDimensionBreakdown([], [], "city", aggregate, 4);
+    const result = buildDimensionBreakdown([], [], "city", makeAggregate(), 3);
     expect(result.otherIds).toEqual(["moss", "stavanger"]);
   });
 
-  it("passes `limit` and `topIds` to `aggregate`");
+  it("passes `limit` and `topIds` to `aggregate`", () => {
+    const aggregate = makeAggregate();
+    buildDimensionBreakdown([], [], "city", aggregate, 3);
+    // the arguments to the second time aggregate was called
+    expect(aggregate).toHaveBeenNthCalledWith(2, [], 3, [
+      "bergen",
+      "oslo",
+      "trondheim",
+    ]);
+  });
 
   describe("`filteredRows`", () => {
-    it("is narrowed by filters whose id isn't `filterId`");
+    it("is narrowed by filters whose id isn't `filterId`", () => {
+      // we need to pass a filter that does not have id same as `filterId`
+    });
+
     it("is not affected by the filter with `filterId`");
   });
 
