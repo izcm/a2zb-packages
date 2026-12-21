@@ -7,6 +7,7 @@ export default defineConfig({
         test: {
           name: "node",
           include: ["src/{tx-manager,viem}/**/*.test.ts"],
+          clearMocks: true,
         },
       },
       {

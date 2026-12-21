@@ -10,5 +10,6 @@ export default defineConfig({
     environment: 'happy-dom',
     unstubGlobals: true,
     restoreMocks: true,
+    clearMocks: true,
   },
 })

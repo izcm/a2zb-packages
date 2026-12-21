@@ -1,4 +1,5 @@
 {
+  "name": "shared-packages",
   "private": true,
   "scripts": {
     "build": "pnpm -r build",
@@ -18,5 +19,10 @@
     "publish:zod": "pnpm --filter @a2zb/zod build && pnpm --filter @a2zb/zod publish --no-git-checks --access public",
     "publish:features": "pnpm --filter @a2zb/features build && pnpm --filter @a2zb/features publish --no-git-checks --access public",
     "publish:all": "pnpm --filter \"@a2zb/*\" build && pnpm --filter \"@a2zb/*\" publish --no-git-checks --access public"
+  },
+  "devDependencies": {
+    "happy-dom": "^15",
+    "jsdom": "^29.1.1",
+    "vitest": "^4.1.9"
   }
 }

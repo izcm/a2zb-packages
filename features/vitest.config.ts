@@ -4,5 +4,6 @@ export default defineConfig({
   test: {
     environment: "happy-dom",
     exclude: ["dist/**", "node_modules/**"],
+    clearMocks: true,
   },
 });
