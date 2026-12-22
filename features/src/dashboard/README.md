@@ -13,14 +13,13 @@ They do not fetch or render anything: your app shows the rows, and `useFilters` 
 
 ## Which one do I need?
 
-| I want to                                                  | Use                                                         |
-| ---------------------------------------------------------- | ----------------------------------------------------------- |
-| Group items into rows, and know which rows are selected    | [`buildDimensionBreakdown`](./build-dimension-breakdown.ts) |
-| Give those rows the shape a table component needs          | [`getTableRows`](./get-table-rows.ts)                       |
-| Select or deselect a row when it is clicked, also `Others` | [`toggleRow`](./toggle-row.ts)                              |
-| Select or deselect a legend item or a bar                  | [`toggleValue`](./toggle-value.ts)                          |
+| I want to                                               | Use                                                         |
+| ------------------------------------------------------- | ----------------------------------------------------------- |
+| Group items into rows, and know which rows are selected | [`buildDimensionBreakdown`](./build-dimension-breakdown.ts) |
+| Give those rows the shape a table component needs       | [`getTableRows`](./get-table-rows.ts)                       |
+| Select or deselect a clicked row, bar or legend item    | [`toggleRow`](./toggle-row.ts)                              |
 
-`toggleRow` knows about the `Others` row, `toggleValue` does not.
+Pass `otherIds` to `toggleRow` when the rows have an `Others` row. Leave it out for a chart legend or bars.
 
 Parameters, edge cases and small examples are in each function's doc comment.
 
@@ -90,7 +89,9 @@ const rows = getTableRows(breakdown, {
 const onRowClick = (id: string) =>
   toggleRow(id, {
     filterId: "city",
-    breakdown,
+    allIds: breakdown.allRows.map((row) => row.id),
+    selectedIds: breakdown.selectedRowIds,
+    otherIds: breakdown.otherIds,
     buildPredicate: (city) => (order) => order.city === city,
     actions,
   });
@@ -120,7 +121,7 @@ const onRowClick = (id: string) =>
 
 **When:** the values have no `Others` row, eg order status.
 
-**How:** TODO
+**How:** Call `toggleRow` without `otherIds`. `allIds` is every value, eg all statuses.
 
 **Example:** TODO
 

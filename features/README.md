@@ -23,5 +23,4 @@ Everything else is an optional peer. Install it yourself, only for the subpaths 
 |---|---|
 | Get the rows of a table, and what is selected | `buildDimensionBreakdown` |
 | Turn those rows into labels and numbers to show | `getTableRows` |
-| Select or deselect a table row, also `Others` | `toggleRow` |
-| Select or deselect a legend item or a bar | `toggleValue` |
+| Select or deselect a table row, bar or legend item, also `Others` | `toggleRow` |

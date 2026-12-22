@@ -17,31 +17,32 @@ export function makeOrders(
   }));
 }
 
-// With a limit of 4, the 3 small cities go into "Others".
+// With a limit of 3, the 3 small cities go into "Others".
 //
 //            coffee  tea
 // oslo       2       1
 // bergen     2       1
-// trondheim  2       1
 // stavanger  2       1
 // hamar      0       2   <- most tea, but still a small city
 // moss       1       0
-// bodo       1       0
-const orders: Order[] = [
+// trondheim  1       0
+export const orders: Order[] = [
   ...makeOrders(2, { city: "oslo" }),
   ...makeOrders(1, { city: "oslo", product: "tea" }),
   ...makeOrders(2, { city: "bergen" }),
   ...makeOrders(1, { city: "bergen", product: "tea" }),
-  ...makeOrders(2, { city: "trondheim" }),
-  ...makeOrders(1, { city: "trondheim", product: "tea" }),
   ...makeOrders(2, { city: "stavanger" }),
   ...makeOrders(1, { city: "stavanger", product: "tea" }),
   ...makeOrders(2, { city: "hamar", product: "tea" }),
   ...makeOrders(1, { city: "moss" }),
-  ...makeOrders(1, { city: "bodo" }),
+  ...makeOrders(1, { city: "trondheim" }),
 ];
 
-function aggregateByCity(items: Order[], limit: number, topIds?: string[]) {
+export function aggregateByCity(
+  items: Order[],
+  limit: number,
+  topIds?: string[],
+) {
   const cities = aggregateBy(items, {
     getKey: (order) => order.city,
     create: (order) => ({ id: order.city, total: 0 }),
@@ -85,6 +86,6 @@ export function cityBreakdown(
     [...selectCities(selected), ...otherFilters],
     "city",
     aggregateByCity,
-    4,
+    3,
   );
 }
