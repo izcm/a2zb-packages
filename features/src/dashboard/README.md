@@ -21,6 +21,8 @@ They do not fetch or render anything: your app shows the rows, and `useFilters` 
 
 Pass `otherIds` to `toggleRow` when the rows have an `Others` row. Leave it out for a chart legend or bars.
 
+If a filter already selects every id, eg from a URL, every row is highlighted. `toggleRow` only removes the filter on the click that selects the last id, so call `removeFilter` for such a filter when the page loads.
+
 Parameters, edge cases and small examples are in each function's doc comment.
 
 ## Shared concepts

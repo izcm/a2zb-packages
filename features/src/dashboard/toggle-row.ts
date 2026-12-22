@@ -41,7 +41,7 @@ export function toggleRow<T>(id: string, options: ToggleRowOptions<T>) {
   const { filterId, allIds, selectedIds, buildPredicate, actions } = options;
 
   // everything selected = no filter
-  if (isLastToSelect(id, selectedIds, allIds)) {
+  if (isLastToSelect(id, { selectedIds, allIds })) {
     actions.removeFilter(filterId);
   } else if (id === "others" && options.otherIds) {
     // read from `options` (not the destructured values) so TS narrows to the branch with `toggleOthers`
