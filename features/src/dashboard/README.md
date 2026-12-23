@@ -47,6 +47,8 @@ What `buildDimensionBreakdown` returns for one dimension. It has the rows twice:
 
 ## How they fit together
 
+items + filters → `buildDimensionBreakdown` → breakdown → `getTableRows` → rows to show → click → `toggleRow` → new filters → back to `buildDimensionBreakdown`
+
 1. `buildDimensionBreakdown` takes your items and the filters\*. It returns the breakdown: the rows, and which of them are selected.
 2. `getTableRows` takes the breakdown. It returns one `{ id, label, stats }` per row, ready to show in a table.
 3. When someone clicks a row, `toggleRow` updates the filters. Then step 1 runs again with the new filters.
