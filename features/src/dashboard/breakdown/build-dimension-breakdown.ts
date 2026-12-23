@@ -19,7 +19,7 @@ export type DimensionBreakdown<Row extends { id: string }> = {
   otherIds: string[];
   /**
    * How many of the groups inside `Others` are selected.
-   * `getTableRows` uses it to label the row when only some are selected, eg "Others (1 selected)".
+   * `getDisplayRows` uses it to label the row when only some are selected, eg "Others (1 selected)".
    *
    * @example `Others` holds contracts A and B. The user clicks `Others`, so both are selected.
    * Then they go to the list view, untick B, and come back to the dashboard: `otherSelectedCount` is now 1.

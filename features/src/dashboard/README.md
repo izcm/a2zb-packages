@@ -13,11 +13,11 @@ They do not fetch or render anything: your app shows the rows, and `useFilters` 
 
 ## Which one do I need?
 
-| I want to                                               | Use                                                                   |
-| ------------------------------------------------------- | --------------------------------------------------------------------- |
-| Group items into rows, and know which rows are selected | [`buildDimensionBreakdown`](./breakdown/build-dimension-breakdown.ts) |
-| Give those rows the shape a table component needs       | [`getTableRows`](./breakdown/get-table-rows.ts)                       |
-| Select or deselect a clicked row, bar or legend item    | [`toggleRow`](./toggle/toggle-row.ts)                                 |
+| I want to                                                | Use                                                                   |
+| -------------------------------------------------------- | --------------------------------------------------------------------- |
+| Group items into rows, and know which rows are selected  | [`buildDimensionBreakdown`](./breakdown/build-dimension-breakdown.ts) |
+| Give those rows the shape a table, chart or legend needs | [`getDisplayRows`](./breakdown/get-display-rows.ts)                   |
+| Select or deselect a clicked row, bar or legend item     | [`toggleRow`](./toggle/toggle-row.ts)                                 |
 
 Pass `otherIds` to `toggleRow` when there is an `Others` row, bar or legend item. Leave it out when there isn't.
 
@@ -47,10 +47,10 @@ What `buildDimensionBreakdown` returns for one dimension. It has the rows twice:
 
 ## How they fit together
 
-items + filters → `buildDimensionBreakdown` → breakdown → `getTableRows` → rows to show → click → `toggleRow` → new filters → back to `buildDimensionBreakdown`
+items + filters → `buildDimensionBreakdown` → breakdown → `getDisplayRows` → rows to show → click → `toggleRow` → new filters → back to `buildDimensionBreakdown`
 
 1. `buildDimensionBreakdown` takes your items and the filters\*. It returns the breakdown: the rows, and which of them are selected.
-2. `getTableRows` takes the breakdown. It returns one `{ id, label, stats }` per row, ready to show in a table.
+2. `getDisplayRows` takes the breakdown. It returns one `{ id, label, stats }` per row, ready to show in a table, chart or legend.
 3. When someone clicks a row, `toggleRow` updates the filters. Then step 1 runs again with the new filters.
 
 \* By "the filters" we mean everything that is selected on the dashboard right now, eg city is Oslo and product is coffee. In code it is a list of `Filter`, usually `filters` from `useFilters`.
@@ -58,7 +58,7 @@ items + filters → `buildDimensionBreakdown` → breakdown → `getTableRows` �
 ```ts
 import {
   buildDimensionBreakdown,
-  getTableRows,
+  getDisplayRows,
   toggleRow,
 } from "@a2zb/features/dashboard";
 
@@ -85,7 +85,7 @@ const breakdown = buildDimensionBreakdown(
 );
 
 // 2. make them ready to show in a table
-const rows = getTableRows(breakdown, {
+const rows = getDisplayRows(breakdown, {
   // only used when some, but not all, of Others is selected
   partialOthersLabel: (label, selectedCount) =>
     `${label} (${selectedCount} selected)`,
@@ -128,6 +128,14 @@ const onRowClick = (id: string) =>
 **When:** the values have no `Others` row, eg order status.
 
 **How:** Call `toggleRow` without `otherIds`. `allIds` is every value, eg all statuses.
+
+**Example:** TODO
+
+### Make the rows on the server
+
+**When:** the items are too many to load in the browser (eg tens of thousands, or over ~1 MB), or users shouldn't see the raw items, only the totals. For smaller data, keep it in the browser: every click updates at once, with no request.
+
+**How:** Swap only the `buildDimensionBreakdown` call for an async fetch that returns the same `DimensionBreakdown`. The browser sends the selected ids (eg in the URL), and the server rebuilds the filters with `buildFilters`. It runs one query per table, with every filter except that table's own (eg with `buildPgConditions` from `@a2zb/postgres`). `getDisplayRows`, `toggleRow` and `useFilters` don't change. The UI needs a loading state while it waits.
 
 **Example:** TODO
 

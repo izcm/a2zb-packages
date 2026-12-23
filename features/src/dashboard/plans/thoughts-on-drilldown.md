@@ -144,7 +144,7 @@ This could be a first step, since it solves "what is inside `Others`" with very 
 
 Click Approved in the status table, and the contracts with the most approved should go to the top. Today the numbers change, but the order doesn't.
 
-This does not depend on drilldown. It can be an optional `rankBy` in [`getTableRows`](../get-table-rows.ts), so tables that don't use it keep the order they have.
+This does not depend on drilldown. It can be an optional `rankBy` in [`getDisplayRows`](../breakdown/get-display-rows.ts), so tables that don't use it keep the order they have.
 
 ## Not decided yet
 
