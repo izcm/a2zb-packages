@@ -2,7 +2,7 @@ import {
   applyFiltersExcept,
   getSelectedIds,
   type Filter,
-} from "../filtering/index.js";
+} from "../../filtering/index.js";
 
 /** What `buildDimensionBreakdown` returns: which rows to show, their numbers, and which are selected. */
 export type DimensionBreakdown<Row extends { id: string }> = {
@@ -41,12 +41,12 @@ export type DimensionBreakdown<Row extends { id: string }> = {
  * Makes the rows for one table or chart in a dashboard, and tells you which of them are selected.
  *
  * When a filter changes, the rows and their order stay the same. Only the numbers change:
- * - `allRows` is made from all the items. It decides which rows to show
- * - `filteredRows` is made from the items that match the filters. It has the numbers to show
+ * - `allRows` is made from all the items. It decides which rows to show.
+ * - `filteredRows` is made from the items that match the filters. It has the numbers to show.
  *
  * The table's own filter is skipped when counting. Example with a table of client contracts:
- * - The user clicks Approved in the status table: the contracts now count only approved items
- * - The user clicks a contract: the other contracts keep their numbers, so they can be clicked too
+ * - The user clicks Approved in the status table: the contracts now count only approved items.
+ * - The user clicks a contract: the other contracts keep their numbers, so they can be clicked too.
  *
  * Drilldown is not handled here. The dashboard can do it by passing fewer `items`, eg only
  * the ones inside `Others`. The dashboard must then also decide what happens to rows that

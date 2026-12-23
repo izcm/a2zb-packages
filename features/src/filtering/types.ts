@@ -1,18 +1,18 @@
 /**
- * one selected value of a filter, eg. the status "open"
+ * One selected value of a filter, eg. the status "open".
  */
 export type FilterPredicate<T> = {
-  /** the selected value, eg. `"open"` */
+  /** The selected value, eg. `"open"`. */
   id: string;
-  /** returns true for the items that match this value */
+  /** Returns true for the items that match this value. */
   predicate: (item: T) => boolean;
 };
 
 /**
- * the selected values of one dimension, eg. status
+ * The selected values of one dimension, eg. status.
  *
- * an item passes if it matches any of the predicates (OR),
- * and it must pass every filter (AND)
+ * An item passes if it matches any of the predicates (OR),
+ * and it must pass every filter (AND).
  *
  * @example
  * const statusFilter: Filter<Order> = {
@@ -24,8 +24,8 @@ export type FilterPredicate<T> = {
  * };
  */
 export type Filter<T> = {
-  /** names the dimension, eg. `"status"` */
+  /** Names the dimension, eg. `"status"`. */
   id: string;
-  /** the selected values. With none, no item passes, so remove the filter instead */
+  /** The selected values. With none, no item passes, so remove the filter instead. */
   predicates: FilterPredicate<T>[];
 };

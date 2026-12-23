@@ -13,11 +13,11 @@ They do not fetch or render anything: your app shows the rows, and `useFilters` 
 
 ## Which one do I need?
 
-| I want to                                               | Use                                                         |
-| ------------------------------------------------------- | ----------------------------------------------------------- |
-| Group items into rows, and know which rows are selected | [`buildDimensionBreakdown`](./build-dimension-breakdown.ts) |
-| Give those rows the shape a table component needs       | [`getTableRows`](./get-table-rows.ts)                       |
-| Select or deselect a clicked row, bar or legend item    | [`toggleRow`](./toggle-row.ts)                              |
+| I want to                                               | Use                                                                   |
+| ------------------------------------------------------- | --------------------------------------------------------------------- |
+| Group items into rows, and know which rows are selected | [`buildDimensionBreakdown`](./breakdown/build-dimension-breakdown.ts) |
+| Give those rows the shape a table component needs       | [`getTableRows`](./breakdown/get-table-rows.ts)                       |
+| Select or deselect a clicked row, bar or legend item    | [`toggleRow`](./toggle/toggle-row.ts)                                 |
 
 Pass `otherIds` to `toggleRow` when there is an `Others` row, bar or legend item. Leave it out when there isn't.
 
@@ -67,10 +67,10 @@ import {
 // aggregateByCity is your own function: orders in, rows out. It returns eg:
 // {
 //   rows: [
-//     { id: "oslo", name: "Oslo", total: 4 },
-//     { id: "bergen", name: "Bergen", total: 3 },
-//     { id: "trondheim", name: "Trondheim", total: 2 },
-//     { id: "others", name: "Others 2", total: 2 },
+//     { id: "oslo", label: "Oslo", total: 4 },
+//     { id: "bergen", label: "Bergen", total: 3 },
+//     { id: "trondheim", label: "Trondheim", total: 2 },
+//     { id: "others", label: "Others 2", total: 2 },
 //   ],
 //   otherIds: ["hamar", "moss"], // the cities inside Others
 // }
@@ -86,7 +86,9 @@ const breakdown = buildDimensionBreakdown(
 
 // 2. make them ready to show in a table
 const rows = getTableRows(breakdown, {
-  othersLabel: (name, selectedCount) => `${name} (${selectedCount} selected)`,
+  // only used when some, but not all, of Others is selected
+  partialOthersLabel: (label, selectedCount) =>
+    `${label} (${selectedCount} selected)`,
 });
 
 // 3. update the filters when a row is clicked

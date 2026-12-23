@@ -1,8 +1,8 @@
 /**
- * Maps filter on format key=v1,v2 to format server expects key=v1&key=v2
+ * Maps filter on format key=v1,v2 to format server expects key=v1&key=v2.
  *
  * @param filters pairs of key values[]
- * @returns URLSearchParams with repeated query keys.
+ * @returns URLSearchParams with repeated query keys
  */
 
 export function toSearchParams({

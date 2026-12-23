@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 
-import type { Filter } from "../../filtering/index.js";
+import type { Filter } from "../../../filtering/index.js";
 import { buildDimensionBreakdown } from "../build-dimension-breakdown.js";
 import {
   aggregateByCity,
@@ -8,7 +8,7 @@ import {
   type Order,
   orders,
   selectCities,
-} from "./data.js";
+} from "./_data.js";
 
 describe("buildDimensionBreakdown", () => {
   const makeAggregate = () =>

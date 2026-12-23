@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { Order, sumQuantityByCity, testData } from "./data.js";
+import { Order, sumQuantityByCity, testData } from "./_data.js";
 import { aggregateBy, type AggregateByOptions } from "../aggregate.js";
 
 describe("aggregateBy", () => {

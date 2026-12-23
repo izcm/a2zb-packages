@@ -4,7 +4,7 @@ import {
   sumQuantityAndPriceByCity,
   sumQuantityByCity,
   testData,
-} from "./data.js";
+} from "./_data.js";
 import { foldIntoOthers, FoldIntoOthersOptions } from "../fold-into-others.js";
 
 describe("foldIntoOthers", () => {

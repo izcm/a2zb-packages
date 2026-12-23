@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Order, testData } from "./data.js";
+import { Order, testData } from "./_data.js";
 import { countFieldValues } from "../count.js";
 
 describe("countFieldValues", () => {

@@ -13,9 +13,9 @@ type FieldCounts<V> = Partial<Record<`${Extract<V, Countable>}`, number>>;
  * The field must hold strings, numbers or booleans. Any other field is a type error.
  * Numbers and booleans are converted to string keys.
  *
- * @param items - Objects to count values from.
- * @param key - Field to count. Must hold a string, number or boolean.
- * @returns An object mapping field values to their counts.
+ * @param items - objects to count values from
+ * @param key - field to count, must hold a string, number or boolean
+ * @returns an object mapping field values to their counts
  *
  * @example
  * countFieldValues([

@@ -1,4 +1,4 @@
-import type { Filter } from "./types.js";
+import type { Filter } from "../types.js";
 
 // every predicate id in `filters` is already a real, stable id (dashboards
 // expand "others" into real ids at click time, so no synthetic id ever

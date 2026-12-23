@@ -8,41 +8,41 @@ import { isLastToSelect } from "./is-last-to-select.js";
  * Usually passed from `useFilters`, but any with these signatures work.
  */
 type FilterActions<T> = {
-  /** Called when a regular row is toggled */
+  /** Called when a regular row is toggled. */
   toggleFilterPredicate: (
     filterId: string,
     predicateId: string,
     predicate: (item: T) => boolean,
   ) => void;
-  /** Called when the `Others` row is toggled */
+  /** Called when the `Others` row is toggled. */
   toggleOthers: (
     filterId: string,
     otherIds: string[],
     buildPredicate: (id: string) => (item: T) => boolean,
   ) => void;
-  /** Called when the toggled row is the only unselected row */
+  /** Called when the toggled row is the only unselected row. */
   removeFilter: (filterId: string) => void;
 };
 
-/** Options every call needs, with or without an "Others" row */
+/** Options every call needs, with or without an "Others" row. */
 type BaseOptions<T> = {
-  /** The id of the filter to change, eg `"city"` */
+  /** The id of the filter to change, eg `"city"`. */
   filterId: string;
-  /** Every row id, including `"others"` if there is one */
+  /** Every row id, including `"others"` if there is one. */
   allIds: string[];
-  /** The ids selected now, eg `breakdown.selectedRowIds` */
+  /** The ids selected now, eg `breakdown.selectedRowIds`. */
   selectedIds: string[];
-  /** Builds the predicate for one id, eg `(city) => (order) => order.city === city` */
+  /** Builds the predicate for one id, eg `(city) => (order) => order.city === city`. */
   buildPredicate: (id: string) => (item: T) => boolean;
 };
 
-/** No "Others" row, eg a fixed list of statuses */
+/** No "Others" row, eg a fixed list of statuses. */
 type WithoutOthers<T> = {
   otherIds?: undefined;
   actions: Pick<FilterActions<T>, "toggleFilterPredicate" | "removeFilter">;
 };
 
-/** With an "Others" row: pass `breakdown.otherIds` */
+/** With an "Others" row: pass `breakdown.otherIds`. */
 type WithOthers<T> = { otherIds: string[]; actions: FilterActions<T> };
 
 type ToggleRowOptions<T> = BaseOptions<T> & (WithoutOthers<T> | WithOthers<T>);

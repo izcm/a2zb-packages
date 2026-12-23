@@ -1,6 +1,6 @@
 import { aggregateBy, foldIntoOthers } from "@a2zb/lib";
 
-import type { Filter } from "../../filtering/index.js";
+import type { Filter } from "../../../filtering/index.js";
 import { buildDimensionBreakdown } from "../build-dimension-breakdown.js";
 
 export type Order = { city: string; product: string };

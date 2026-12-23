@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countByGroup, CountByGroupOptions } from "../count-by-group.js";
-import { Order, testData } from "./data.js";
+import { Order, testData } from "./_data.js";
 
 describe("countByGroup", () => {
   const countProductByCity: CountByGroupOptions<Order, { id: string }, string> =

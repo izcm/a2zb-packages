@@ -1,4 +1,4 @@
-import type { Filter } from "./types.js";
+import type { Filter } from "../types.js";
 
 // one function per recognized URL key: given that key's value, build the
 // predicate that tests a single item against it. Callers own this map —

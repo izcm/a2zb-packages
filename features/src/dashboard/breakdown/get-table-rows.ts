@@ -1,11 +1,12 @@
 import type { DimensionBreakdown } from "./build-dimension-breakdown.js";
 
 type TableRowsOptions<Row> = {
-  // the text on the "others" row when only some of it is selected
-  // the app writes it, so it can be in any language
-  othersLabel: (name: string, selectedCount: number) => string;
-  // sort by a filtered number, largest first, `others` always stays last
-  // leave it out to keep the order of `allRows`
+  /** The label of the "Others" row when only some of it is selected, eg "Others (2 of 5)". Leave it out to keep `label`. */
+  partialOthersLabel?: (label: string, selectedCount: number) => string;
+  /**
+   * Sorts rows by a number from `stats`, largest first, `others` stays last.
+   * Leave it out to keep the order of `allRows`.
+   */
   rankBy?: (stats: Row) => number;
 };
 
@@ -18,24 +19,24 @@ export type TableRow<Row> = {
 };
 
 // the rows a dashboard table shows: a label and the filtered numbers
-export function getTableRows<Row extends { id: string; name: string }>(
+export function getTableRows<Row extends { id: string; label: string }>(
   {
     allRows,
     filteredRows,
     otherIds,
     otherSelectedCount,
   }: DimensionBreakdown<Row>,
-  { othersLabel, rankBy }: TableRowsOptions<Row>,
-) {
+  { partialOthersLabel, rankBy }: TableRowsOptions<Row> = {},
+): TableRow<Row>[] {
   const onlySomeSelected =
     otherSelectedCount > 0 && otherSelectedCount < otherIds.length;
 
   const rows: TableRow<Row>[] = allRows.map((row) => ({
     id: row.id,
     label:
-      row.id === "others" && onlySomeSelected
-        ? othersLabel(row.name, otherSelectedCount)
-        : row.name,
+      partialOthersLabel && row.id === "others" && onlySomeSelected
+        ? partialOthersLabel(row.label, otherSelectedCount)
+        : row.label,
     stats: filteredRows.find((filtered) => filtered.id === row.id),
   }));
 
