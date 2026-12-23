@@ -19,7 +19,7 @@ They do not fetch or render anything: your app shows the rows, and `useFilters` 
 | Give those rows the shape a table component needs       | [`getTableRows`](./get-table-rows.ts)                       |
 | Select or deselect a clicked row, bar or legend item    | [`toggleRow`](./toggle-row.ts)                              |
 
-Pass `otherIds` to `toggleRow` when the rows have an `Others` row. Leave it out for a chart legend or bars.
+Pass `otherIds` to `toggleRow` when there is an `Others` row, bar or legend item. Leave it out when there isn't.
 
 If a filter already selects every id, eg from a URL, every row is highlighted. `toggleRow` only removes the filter on the click that selects the last id, so call `removeFilter` for such a filter when the page loads.
 
