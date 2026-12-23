@@ -45,7 +45,11 @@ export function aggregateByCity(
 ) {
   const cities = aggregateBy(items, {
     getKey: (order) => order.city,
-    create: (order) => ({ id: order.city, total: 0 }),
+    create: (order) => ({
+      id: order.city,
+      label: order.city.charAt(0).toUpperCase() + order.city.slice(1),
+      total: 0,
+    }),
     aggregate: (row) => {
       row.total++;
     },
@@ -56,7 +60,7 @@ export function aggregateByCity(
     topIds,
     rankBy: "total",
     fieldsToSum: ["total"],
-    othersFields: () => ({}),
+    othersFields: () => ({ label: "Others" }),
   });
 }
 
