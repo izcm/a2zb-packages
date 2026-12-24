@@ -26,6 +26,6 @@ export type FilterPredicate<T> = {
 export type Filter<T> = {
   /** Names the dimension, eg. `"status"`. */
   id: string;
-  /** The selected values. With none, no item passes, so remove the filter instead. */
+  /** The selected values. With none, the filter is skipped, as if it wasn't there. */
   predicates: FilterPredicate<T>[];
 };
