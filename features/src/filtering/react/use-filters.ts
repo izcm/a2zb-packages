@@ -93,11 +93,6 @@ export function useFilters<T>(
     otherIds: string[],
     buildPredicate: (id: string) => (item: T) => boolean,
   ) {
-    // const currentIds = getSelectedIds(filters, filterId);
-
-    // const someSelected =
-    //   otherIds.length > 0 && otherIds.some((id) => currentIds.includes(id));
-
     setFilters((current) => {
       // get the predicates of filter
       const predicates = current.find(

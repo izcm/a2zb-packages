@@ -17,6 +17,7 @@ describe("useFilters", () => {
     };
   }
 
+  // a function that returns another function
   const isCity = (city: string) => (item: Item) => item.city === city;
 
   function setup(predicateIds: string[]) {
@@ -80,19 +81,33 @@ describe("useFilters", () => {
   });
 
   describe("toggleOthers", () => {
-    const cityFilter = {
-      id: "city",
-      predicates: [{ id: "bergen", predicate: isCity("bergen") }],
-    };
+    // make a random with a whatever value color
+    const itemFn = (city: string): Item => ({ city, color: "any" });
 
     it("adds `otherIds` to an active filter and keeps its other predicates", () => {
-      // it needs to remove all of these predicates
-      const otherPredicates = [
-        { id: "other1", predicate: () => true },
-        { id: "other2", predicate: () => true },
-      ];
-
       const { run, getFilters } = setup(["bergen"]);
+
+      // the function should add all of these predicates
+      const otherPredicateIds = ["other_1", "other_2"];
+      run((a) => a.toggleOthers("city", otherPredicateIds, isCity));
+
+      const cityPredicates = getFilters().find(
+        (filter) => filter.id === "city",
+      )?.predicates;
+
+      expect(cityPredicates).toBeDefined();
+      expect(cityPredicates).toEqual([
+        { id: "bergen", predicate: expect.any(Function) },
+        { id: "other_1", predicate: expect.any(Function) },
+        { id: "other_2", predicate: expect.any(Function) },
+      ]);
+
+      const predicate = (pId: string) =>
+        cityPredicates!.find((p) => p.id === pId)!.predicate;
+
+      expect(predicate("other_1")(itemFn("other_1"))).toBe(true);
+      expect(predicate("other_2")(itemFn("other_2"))).toBe(true);
+      expect(predicate("other_1")(itemFn("other_2"))).toBe(false);
     });
 
     it("creates the filter with `otherIds` when `filterId` is not active");
