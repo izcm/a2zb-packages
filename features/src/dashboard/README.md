@@ -7,7 +7,7 @@ They do not fetch or render anything: your app shows the rows, and `useFilters` 
 
 ## Coupling
 
-**Tightly coupled to [`filtering`](../filtering/index.ts).** `buildDimensionBreakdown` imports the `Filter` type, `applyFiltersExcept` and `getSelectedIds` from it, so your filters must have the `Filter` shape.
+**Tightly coupled to [`filtering`](../filtering/index.ts).** `buildDimensionBreakdown` imports the `Filter` type, `applyFiltersExcept` and `getSelectedIds` from it, and `toggleRow` uses its `FilterActions` type, so your filters must have the `Filter` shape.
 
 **Not coupled to `@a2zb/lib` analytics, `@a2zb/react` or React.** They work well with this package, but you can make the rows, show them and store the filters in your own way.
 
@@ -111,25 +111,104 @@ const onRowClick = (id: string) =>
 
 **When:** a dashboard has more than one table (eg city and product), and a click in one should change the numbers in the others.
 
-**How:** TODO
+**How:** Keep one `useFilters` for the whole dashboard. Call `buildDimensionBreakdown` once per table, with the same `items` and `filters` but each with its own `filterId`. Each breakdown skips its own filter, so a click in the city table changes the numbers in the product table, but not in its own. Each table gets its own `toggleRow`, with the same `filterId`.
 
-**Example:** TODO
+**Example:**
+
+```ts
+const { filters, toggleFilterPredicate, toggleOthers, removeFilter } =
+  useFilters<Order>();
+const actions = { toggleFilterPredicate, toggleOthers, removeFilter };
+
+const cities = buildDimensionBreakdown(
+  orders,
+  filters,
+  "city",
+  aggregateByCity,
+  5,
+);
+const products = buildDimensionBreakdown(
+  orders,
+  filters,
+  "product",
+  aggregateByProduct,
+  5,
+);
+
+const onCityClick = (id: string) =>
+  toggleRow(id, {
+    filterId: "city",
+    allIds: cities.allRows.map((row) => row.id),
+    selectedIds: cities.selectedRowIds,
+    otherIds: cities.otherIds,
+    buildPredicate: (city) => (order) => order.city === city,
+    actions,
+  });
+// onProductClick is the same, with "product" and `products`
+```
+
+### KPI cards and lists that don't set a filter
+
+**When:** something on the dashboard shows the selected items, but doesn't set a filter, eg a KPI card with the number of orders, or a list or table of the orders themselves.
+
+**How:** Pass the items through `applyFilters(items, filters)` and show the result. Unlike a table that sets a filter, it uses every filter: when Oslo is selected, the KPI card counts only Oslo's orders.
+
+**Example:**
+
+```ts
+const selectedOrders = applyFilters(orders, filters);
+
+// for KPI cards
+const orderCount = selectedOrders.length;
+const byStatus = countFieldValues(selectedOrders, "status"); // eg { open: 3, closed: 5 }
+```
 
 ### Show that only some of Others is selected
 
 **When:** some of the rows inside `Others` are selected, but not all of them.
 
-**How:** TODO
+**How:** Pass `partialOthersLabel` to `getDisplayRows`. It gets the Others row's label and how many of the ids inside it are selected, and it is only called when some, but not all, of them are. This happens eg when someone selects Others, goes to a list view and unticks one. The row is highlighted already, because `selectedRowIds` has `"others"` as soon as one id inside it is selected. Clicking it deselects all of them.
 
-**Example:** TODO
+**Example:**
+
+```ts
+// Others holds hamar and moss, and only moss is selected
+const rows = getDisplayRows(breakdown, {
+  partialOthersLabel: (label, selectedCount) =>
+    `${label} (${selectedCount} of ${breakdown.otherIds.length} selected)`,
+});
+// the Others row now has the label "Others 2 (1 of 2 selected)"
+```
 
 ### Filter from a chart legend or a bar
 
 **When:** the values have no `Others` row, eg order status.
 
-**How:** Call `toggleRow` without `otherIds`. `allIds` is every value, eg all statuses.
+**How:** Call `toggleRow` without `otherIds`. `allIds` is every value, eg all statuses. With no breakdown, get `selectedIds` with `getSelectedIds(filters, "status")`. `actions` only needs `toggleFilterPredicate` and `removeFilter`. If the bars set the filter, count them with `applyFiltersExcept(items, filters, "status")`, so the bars that aren't selected keep their numbers.
 
-**Example:** TODO
+**Example:**
+
+```ts
+const STATUSES = ["open", "closed", "late"];
+const selectedStatuses = getSelectedIds(filters, "status");
+
+// count without the status filter, so every bar keeps its number
+const counts = countFieldValues(
+  applyFiltersExcept(orders, filters, "status"),
+  "status",
+);
+
+const onStatusClick = (id: string) =>
+  toggleRow(id, {
+    filterId: "status",
+    allIds: STATUSES,
+    selectedIds: selectedStatuses,
+    buildPredicate: (status) => (order) => order.status === status,
+    actions: { toggleFilterPredicate, removeFilter },
+  });
+```
+
+`countFieldValues` is from `@a2zb/lib`.
 
 ### Make the rows on the server
 
@@ -137,7 +216,28 @@ const onRowClick = (id: string) =>
 
 **How:** Swap only the `buildDimensionBreakdown` call for an async fetch that returns the same `DimensionBreakdown`. The browser sends the selected ids (eg in the URL), and the server rebuilds the filters with `buildFilters`. It runs one query per table, with every filter except that table's own (eg with `buildPgConditions` from `@a2zb/postgres`). `getDisplayRows`, `toggleRow` and `useFilters` don't change. The UI needs a loading state while it waits.
 
-**Example:** TODO
+**Example:** the two halves of one setup.
+
+On the server, eg an API route, which loads the orders and makes the breakdown:
+
+```ts
+// rawFilters are the selected ids from the URL, eg { city: ["oslo"] }
+export async function getCityBreakdown(rawFilters: Record<string, string[]>) {
+  const filters = buildFilters(rawFilters, predicateBuilders);
+  const orders = await loadOrders();
+  return buildDimensionBreakdown(orders, filters, "city", aggregateByCity, 5);
+}
+```
+
+In the browser, which fetches the breakdown instead of calling `buildDimensionBreakdown`:
+
+```ts
+const params = toQueryParams(toUrlFilterObj(filters));
+const breakdown: DimensionBreakdown<CityRow> = await fetch(
+  `/api/breakdown/city?${params}`,
+).then((res) => res.json());
+// getDisplayRows and toggleRow work as before
+```
 
 ## Related
 

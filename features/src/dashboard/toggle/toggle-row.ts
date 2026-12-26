@@ -1,28 +1,5 @@
+import type { FilterActions } from "../../filtering/index.js";
 import { isLastToSelect } from "./is-last-to-select.js";
-
-/**
- * The functions `toggleRow` calls to change the filters.
- *
- * A "row" is anything that stands for one id, eg. a table row, a bar or a legend item.
- *
- * Usually passed from `useFilters`, but any with these signatures work.
- */
-type FilterActions<T> = {
-  /** Called when a regular row is toggled. */
-  toggleFilterPredicate: (
-    filterId: string,
-    predicateId: string,
-    predicate: (item: T) => boolean,
-  ) => void;
-  /** Called when the `Others` row is toggled. */
-  toggleOthers: (
-    filterId: string,
-    otherIds: string[],
-    buildPredicate: (id: string) => (item: T) => boolean,
-  ) => void;
-  /** Called when the toggled row is the only unselected row. */
-  removeFilter: (filterId: string) => void;
-};
 
 /** Options every call needs, with or without an "Others" row. */
 type BaseOptions<T> = {

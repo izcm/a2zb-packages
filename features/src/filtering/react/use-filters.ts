@@ -1,16 +1,40 @@
-import { useState } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 
 import { getSelectedIds } from "../get-selected-ids.js";
-import type { Filter } from "../types.js";
+import type { Filter, FilterActions } from "../types.js";
 
-// filter state + the toggle logic for it, generic over the item type — one
-// hook per page that needs filterable data (see EuInspectionDashboard).
-export function useFilters<T>(initialFilters: Filter<T>[] = []) {
+/** What `useFilters` returns: the filters, and the functions that change them. */
+export interface UseFiltersResult<T> extends FilterActions<T> {
+  /** The active filters, eg to pass to `applyFilters` or `buildDimensionBreakdown`. */
+  filters: Filter<T>[];
+  /** Replaces all filters at once, eg to clear them. */
+  setFilters: Dispatch<SetStateAction<Filter<T>[]>>;
+  /**
+   * Selects `predicateId` in the filter with `filterId`, or deselects it if it is selected.
+   * Adds the filter if it doesn't exist, and removes it when its last predicate is deselected.
+   */
+  toggleFilterPredicate: FilterActions<T>["toggleFilterPredicate"];
+  /**
+   * Selects all of `otherIds` if none of them are selected, and deselects all of them otherwise.
+   * Ids that aren't in `otherIds`, eg `"oslo"`, stay as they are.
+   */
+  toggleOthers: FilterActions<T>["toggleOthers"];
+}
+
+/**
+ * Holds the active filters of a page, and the functions that change them.
+ * Use one per page, and pass the same `filters` to every table, chart and KPI card on it.
+ *
+ * @param initialFilters - the filters to start with, eg from the URL, or none if left out
+ * @returns the filters and the functions that change them, see {@link UseFiltersResult}
+ */
+export function useFilters<T>(
+  initialFilters: Filter<T>[] = [],
+): UseFiltersResult<T> {
   const [filters, setFilters] = useState<Filter<T>[]>(initialFilters);
 
-  // toggles one (filterId, predicateId) pair on/off. Different filterIds
-  // AND together; same filterId with different predicateIds OR together
-  // (mirrors applyFilters' semantics in ../logic/apply-filters).
+  // adds the predicate if it isn't there, and removes it if it is.
+  // a filter whose last predicate is removed is dropped
   function toggleFilterPredicate(
     filterId: string,
     predicateId: string,
@@ -57,14 +81,13 @@ export function useFilters<T>(initialFilters: Filter<T>[] = []) {
     setFilters((current) => current.filter((filter) => filter.id !== filterId));
   }
 
-  // for a "these N ids are folded into one summary row" case (e.g. a
-  // dashboard table's "Others" row) — selects all of `otherIds` at once if
-  // NONE of them are currently selected, otherwise deselects all of them
-  // (so "some selected" acts as "on" too — clicking it resets, same as
-  // clicking a fully-selected row would). `toggleFilterPredicate` can't do this: it
-  // only toggles one id based on its own current state, which would flip a
-  // partially-selected group into a different, arbitrary partial state
-  // instead of a clean all-or-nothing one.
+  // for one row that stands for many ids, eg the "Others" row in a table.
+  // if none of them are selected, select them all. if some or all are,
+  // deselect them all so a click always ends in all or nothing.
+  //  ids that aren't in otherIds, eg oslo, stay as they are.
+  //
+  // toggleFilterPredicate can't do this: it flips each id on its own,
+  // so a half-selected group would just become a different half.
   function toggleOthers(
     filterId: string,
     otherIds: string[],
@@ -76,9 +99,12 @@ export function useFilters<T>(initialFilters: Filter<T>[] = []) {
       otherIds.length > 0 && otherIds.some((id) => currentIds.includes(id));
 
     setFilters((current) => {
-      // strip any of otherIds that are already selected — a clean slate
-      // for this group, so rebuilding it below can't end up with the same
-      // id twice.
+      // the ids that are in `otherId`
+      // go through the filters
+      // for all filters that don't match `filterId`
+      //  -> leave them as is
+      // for a filter that matches `filterId`
+      //  -> filter out any predicate that matches `otherIds`
       const withoutOtherIds = current
         .map((filter) =>
           filter.id !== filterId
@@ -90,16 +116,16 @@ export function useFilters<T>(initialFilters: Filter<T>[] = []) {
                 ),
               },
         )
+        // remove any filter that has no predicates
         .filter((filter) => filter.predicates.length > 0);
 
       // some (or all) were already selected — the strip above already
       // deselected the whole group, nothing left to do.
       if (someSelected) return withoutOtherIds;
 
-      // none were selected — select the whole group. Anything selected in
-      // this dimension that ISN'T part of otherIds (e.g. a row picked
-      // individually) survived the strip above untouched; rescue it here
-      // before the line below discards the whole entry to rebuild it.
+      // none were selected: select all of otherIds.
+      // the line below replaces the whole filter, so keep what is
+      // already selected in it, eg a row picked on its own like oslo
       const survivors =
         withoutOtherIds.find((filter) => filter.id === filterId)?.predicates ??
         [];

@@ -29,3 +29,24 @@ export type Filter<T> = {
   /** The selected values. With none, the filter is skipped, as if it wasn't there. */
   predicates: FilterPredicate<T>[];
 };
+
+/**
+ * The functions that change the filters.
+ * In `@a2zb/features`, these usually come from `useFilters`.
+ */
+export type FilterActions<T> = {
+  /** Selects or deselects one predicate in a filter, eg one row in a table. */
+  toggleFilterPredicate: (
+    filterId: string,
+    predicateId: string,
+    predicate: (item: T) => boolean,
+  ) => void;
+  /** Selects or deselects many ids in a filter at once, eg the "Others" row in a table. */
+  toggleOthers: (
+    filterId: string,
+    otherIds: string[],
+    buildPredicate: (id: string) => (item: T) => boolean,
+  ) => void;
+  /** Removes the filter with `filterId`. */
+  removeFilter: (filterId: string) => void;
+};

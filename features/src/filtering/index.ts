@@ -1,4 +1,4 @@
-export type { Filter, FilterPredicate } from "./types.js";
+export type { Filter, FilterActions, FilterPredicate } from "./types.js";
 export { applyFilters } from "./apply-filters.js";
 export { applyFiltersExcept } from "./apply-filters-except.js";
 export { getSelectedIds } from "./get-selected-ids.js";
