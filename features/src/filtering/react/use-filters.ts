@@ -1,7 +1,7 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 
 import { getSelectedIds } from "../get-selected-ids.js";
-import type { Filter, FilterActions } from "../types.js";
+import type { Filter, FilterActions, FilterPredicate } from "../types.js";
 
 /** What `useFilters` returns: the filters, and the functions that change them. */
 export interface UseFiltersResult<T> extends FilterActions<T> {
@@ -93,52 +93,54 @@ export function useFilters<T>(
     otherIds: string[],
     buildPredicate: (id: string) => (item: T) => boolean,
   ) {
-    const currentIds = getSelectedIds(filters, filterId);
+    // const currentIds = getSelectedIds(filters, filterId);
 
-    const someSelected =
-      otherIds.length > 0 && otherIds.some((id) => currentIds.includes(id));
+    // const someSelected =
+    //   otherIds.length > 0 && otherIds.some((id) => currentIds.includes(id));
 
     setFilters((current) => {
-      // the ids that are in `otherId`
-      // go through the filters
-      // for all filters that don't match `filterId`
-      //  -> leave them as is
-      // for a filter that matches `filterId`
-      //  -> filter out any predicate that matches `otherIds`
-      const withoutOtherIds = current
-        .map((filter) =>
-          filter.id !== filterId
-            ? filter
-            : {
-                id: filter.id,
-                predicates: filter.predicates.filter(
-                  (p) => !otherIds.includes(p.id),
-                ),
-              },
-        )
-        // remove any filter that has no predicates
-        .filter((filter) => filter.predicates.length > 0);
+      // get the predicates of filter
+      const predicates = current.find(
+        (filter) => filter.id === filterId,
+      )?.predicates;
 
-      // some (or all) were already selected — the strip above already
-      // deselected the whole group, nothing left to do.
-      if (someSelected) return withoutOtherIds;
+      // check if some of others are selected
+      const someSelected = predicates?.some((p) => otherIds.includes(p.id));
 
-      // none were selected: select all of otherIds.
-      // the line below replaces the whole filter, so keep what is
-      // already selected in it, eg a row picked on its own like oslo
-      const survivors =
-        withoutOtherIds.find((filter) => filter.id === filterId)?.predicates ??
-        [];
+      // existing predicates that are not part of others (remain untouched)
+      const kept = predicates?.filter((p) => !otherIds.includes(p.id)) ?? [];
 
-      const newPredicates = otherIds.map((id) => ({
-        id,
-        predicate: buildPredicate(id),
-      }));
+      // make new filter by merging the surviving predicates
+      // if some are selected => do *not* add any new predicates
+      // if none are selected => **DO** add a predicate per `otherId`
+      const updatedFilter: Filter<T> = {
+        id: filterId,
+        predicates: someSelected
+          ? // some or all are alraedy part of filter -> discard all predicates related to `otherIds`
+            kept
+          : // all are new ->  include them all
+            [
+              ...kept,
+              ...otherIds.map((id) => ({
+                id,
+                predicate: buildPredicate(id),
+              })),
+            ],
+      };
 
-      return [
-        ...withoutOtherIds.filter((filter) => filter.id !== filterId),
-        { id: filterId, predicates: [...survivors, ...newPredicates] },
-      ];
+      // does the filter exist ?
+      const filterExists = filters.some(({ id }) => id === filterId);
+
+      const next = filterExists
+        ? // yes -> find the filter and set its predicates (it keeps same slot in array)
+          current.map((filter) =>
+            filter.id === filterId ? updatedFilter : filter,
+          )
+        : // no -> append it
+          [...current, updatedFilter];
+
+      // remove any filter that has 0 predicates
+      return next.filter((filter) => filter.predicates.length > 0);
     });
   }
 
