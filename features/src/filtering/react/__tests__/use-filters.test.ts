@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 
 import { useFilters, UseFiltersResult } from "../use-filters.js";
+import { getSelectedIds } from "../../get-selected-ids.js";
 import type { Filter, FilterActions } from "../../types.js";
 import type { Item } from "../../__tests__/_data.js";
 
@@ -110,8 +111,20 @@ describe("useFilters", () => {
       expect(predicate("other_1")(itemFn("other_2"))).toBe(false);
     });
 
-    it("creates the filter with `otherIds` when `filterId` is not active");
+    it("creates the filter with `otherIds` when `filterId` is not active", () => {
+      const { run, getFilters } = renderHookWith();
+      run((a) => a.toggleOthers("city", ["other_1", "other_2"], isCity));
+      expect(getSelectedIds(getFilters(), "city")).toEqual([
+        "other_1",
+        "other_2",
+      ]);
+    });
 
-    it("removes all `otherId` predicates when one or more of `otherIds` are already part of filter (`someSelected` is true)", () => {});
+    it("removes all `otherId` predicates when one or more of `otherIds` are already part of filter (`someSelected` is true)", () => {
+      // only other_1 is selected, not other_2
+      const { run, getFilters } = setup(["bergen", "other_1"]);
+      run((a) => a.toggleOthers("city", ["other_1", "other_2"], isCity));
+      expect(getSelectedIds(getFilters(), "city")).toEqual(["bergen"]);
+    });
   });
 });
