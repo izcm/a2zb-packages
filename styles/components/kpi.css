@@ -1,0 +1,22 @@
+/* opt-in KPI look: <KPI className="kpi" /> from @a2zb/react.
+   only the text, the same for every tone. KPI sets data-tone itself,
+   so the box around it can show the tone */
+@layer components {
+  .kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .kpi [data-slot="label"] {
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: color-mix(in oklab, var(--fg) 80%, transparent);
+  }
+
+  .kpi [data-slot="value"] {
+    font-size: 1.875rem;
+    line-height: 1.2;
+    font-weight: 600;
+  }
+}
