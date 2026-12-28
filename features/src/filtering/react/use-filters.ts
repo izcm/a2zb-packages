@@ -124,7 +124,7 @@ export function useFilters<T>(
       };
 
       // does the filter exist ?
-      const filterExists = filters.some(({ id }) => id === filterId);
+      const filterExists = current.some(({ id }) => id === filterId);
 
       const next = filterExists
         ? // yes -> find the filter and set its predicates (it keeps same slot in array)
