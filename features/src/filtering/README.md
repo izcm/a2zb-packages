@@ -7,14 +7,12 @@ They do not fetch or render anything: your app has the items and shows the resul
 
 `useFilters` is imported from `@a2zb/features/filtering/react` and needs React. The rest is plain TypeScript from `@a2zb/features/filtering`.
 
-## Subfolder READMEs
+## Folders
 
-| Subfolder | What it covers                                                   | README            |
-| --------- | ---------------------------------------------------------------- | ----------------- |
-| `url/`    | Turning filters into URL params and back, eg with `buildFilters` | `./url/README.md` |
-
-> [!NOTE]
-> `./url/README.md` will be added soon.
+| Folder   | What it is                               | Examples                          |
+| -------- | ---------------------------------------- | --------------------------------- |
+| `react/` | React hooks that store the filters       | `useFilters`, `useSearchFilters`  |
+| `url/`   | Turning filters into URL params and back | `toUrlFilterObj`, `buildFilters`  |
 
 ## Which one do I need?
 

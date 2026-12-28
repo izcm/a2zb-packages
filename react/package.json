@@ -19,10 +19,15 @@
     "./lightbox": {
       "types": "./dist/components/media/lightbox/index.d.ts",
       "default": "./dist/components/media/lightbox/index.js"
+    },
+    "./illustrations/dashboard": {
+      "types": "./dist/illustrations/dashboard/index.d.ts",
+      "default": "./dist/illustrations/dashboard/index.js"
     }
   },
   "dependencies": {
     "@a2zb/lib": "workspace:*",
+    "@a2zb/svg": "workspace:*",
     "clsx": "^2.1.1",
     "focus-trap-react": "^12.0.0",
     "lucide-react": "^1.30.0",
@@ -64,7 +69,7 @@
   },
   "scripts": {
     "build": "rm -rf dist && tsc && tsc-alias --resolve-full-paths",
-    "playground": "vite playground",
+    "playground": "vite playground --open",
     "test": "vitest run"
   }
 }
