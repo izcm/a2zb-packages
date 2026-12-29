@@ -1,4 +1,4 @@
-/* opt-in KPI look: <KPI className="kpi" /> from @a2zb/react.
+/* opt-in KPI look: <KPI className="kpi" />.
    only the text, the same for every tone. KPI sets data-tone itself,
    so the box around it can show the tone */
 @layer components {

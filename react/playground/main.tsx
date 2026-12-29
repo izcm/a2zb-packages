@@ -120,6 +120,7 @@ function DashboardTab() {
 
       <Item name="PanelHeader">
         <PanelHeader
+          className="panel-header"
           heading="Per city"
           subtitle="Orders since January"
           action={

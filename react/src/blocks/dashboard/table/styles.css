@@ -1,4 +1,4 @@
-/* opt-in table look: <Table className="data-table" /> from @a2zb/react, or a plain <table>.
+/* opt-in table look: <Table className="data-table" />, or a plain <table>.
    Table sets data-clickable / data-selected / data-dimmed / data-empty itself */
 @layer components {
   .data-table {

@@ -1,25 +1,31 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
-type Props = {
+// native <div> attributes (className, data-testid, …) are spread onto the <div>
+type Props = Omit<ComponentProps<"div">, "children"> & {
   heading: ReactNode;
   subtitle?: ReactNode;
-  // e.g. a "View all" link or "Clear filter" button — optional, sits on
-  // the right via justify-between
+  // e.g. a "View all" link or "Clear filter" button — optional,
+  // "panel-header" puts it on the right
   action?: ReactNode;
   // id on the <h2>, so e.g. a table can use it via aria-labelledby
   headingId?: string;
 };
 
-export function PanelHeader({ heading, subtitle, action, headingId }: Props) {
+// unstyled by default — pass className="panel-header" (from ./styles.css) for the standard look
+export function PanelHeader({
+  heading,
+  subtitle,
+  action,
+  headingId,
+  ...props
+}: Props) {
   return (
-    <div className="flex items-center justify-between px-1 h-12">
+    <div {...props}>
       <div>
-        <h2 id={headingId} className="font-semibold tracking-tight">
+        <h2 id={headingId} data-slot="heading">
           {heading}
         </h2>
-        {subtitle && (
-          <span className="block text-xs text-subtle">{subtitle}</span>
-        )}
+        {subtitle && <span data-slot="subtitle">{subtitle}</span>}
       </div>
 
       {action}

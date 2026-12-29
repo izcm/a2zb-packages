@@ -1,7 +1,7 @@
 import { InteractiveBarChart } from "@/blocks/dashboard/charts/InteractiveBarChart.js";
 import { KPI } from "@/blocks/dashboard/kpi/index.js";
 import { Panel, PanelHeader } from "@/blocks/dashboard/panel/index.js";
-import { Table } from "@/blocks/dashboard/Table.js";
+import { Table } from "@/blocks/dashboard/table/index.js";
 
 type Orders = { sent: number; returned: number };
 
@@ -49,7 +49,7 @@ function Dashboard() {
 
       <div className="grid min-h-0 flex-1 grid-cols-2 gap-4">
         <Panel className="panel">
-          <PanelHeader heading="Per month" />
+          <PanelHeader className="panel-header" heading="Per month" />
           <div className="min-h-0 flex-1">
             <InteractiveBarChart
               rows={MONTHS}
@@ -69,7 +69,7 @@ function Dashboard() {
         </Panel>
 
         <Panel className="panel">
-          <PanelHeader heading="Per city" />
+          <PanelHeader className="panel-header" heading="Per city" />
           <Table
             className="data-table w-full"
             rows={CITIES}

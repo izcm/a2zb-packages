@@ -3,7 +3,31 @@
 Components for showing a dashboard: KPIs, tables, charts and panels.
 
 They only show what you give them: they do not fetch, filter or count anything.
-They have no look of their own either. Pass a class from `@a2zb/styles`, eg `className="kpi"`, or your own.
+
+## Styling
+
+`KPI`, `Panel`, `PanelHeader` and `Table` have no look of their own. Pass your own class, or use the standard look:
+
+1. Import the CSS in your app, after `@a2zb/styles`:
+
+   ```css
+   /* everything */
+   @import "@a2zb/react/styles.css";
+
+   /* or only what you use */
+   @import "@a2zb/react/blocks/dashboard/kpi/styles.css";
+   ```
+
+2. Pass the class, eg `<KPI className="kpi" />`:
+
+| Component     | Class          | File               |
+| ------------- | -------------- | ------------------ |
+| `KPI`         | `kpi`          | `kpi/styles.css`   |
+| `Panel`       | `panel`        | `panel/styles.css` |
+| `PanelHeader` | `panel-header` | `panel/styles.css` |
+| `Table`       | `data-table`   | `table/styles.css` |
+
+`DashboardIllustration` uses all four classes, so it needs `@a2zb/react/styles.css`.
 
 ## Shared concepts
 

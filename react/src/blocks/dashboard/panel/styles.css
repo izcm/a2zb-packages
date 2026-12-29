@@ -1,0 +1,33 @@
+/* opt-in looks: <Panel className="panel" /> and
+   <PanelHeader className="panel-header" /> */
+@layer components {
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem;
+    border: 1px solid var(--color-extra-faint);
+    border-radius: var(--radius);
+    background: var(--raised);
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 3rem;
+    padding-inline: 0.25rem;
+  }
+
+  .panel-header [data-slot="heading"] {
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+
+  .panel-header [data-slot="subtitle"] {
+    display: block;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--subtle);
+  }
+}

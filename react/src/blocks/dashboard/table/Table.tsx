@@ -35,7 +35,7 @@ export function defaultHeaders(labels: string[]): ReactNode[] {
 // remember: to hide cells pass (here third)
 // classname: "[&_tr>*:nth-child(3)]:hidden md:[&_tr>*:nth-child(3)]:table-cell"
 
-// unstyled by default — pass className="data-table" (from @a2zb/styles) for the standard look
+// unstyled by default — pass className="data-table" (from ./styles.css) for the standard look
 export function Table<T>({
   rows,
   headers,

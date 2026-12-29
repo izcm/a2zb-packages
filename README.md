@@ -15,7 +15,7 @@ Shared `@a2zb/*` packages.
 | `node/`                             | Server helpers, eg login, email and rate limiting           | `makeOidcLogin`, `makeRateLimiter`       |
 | `postgres/`                         | Reading and writing Postgres with Drizzle                   | `makeReadRepo`, `buildPgConditions`      |
 | [`react/`](./react/README.md)       | React components and hooks                                  | `Dropdown`, `KPI`, `useTheme`            |
-| `styles/`                           | CSS theme and classes                                       | `theme.css`, `data-table`                |
+| `styles/`                           | CSS theme and classes                                       | `theme.css`, `btn`                       |
 | `svg/`                              | Layout and path helpers for SVG drawings                    | `radialLayout`, `arcPath`                |
 | `types/`                            | TypeScript types shared by the other packages               | `Pageable`, `AuthSession`                |
 | `zod/`                              | Zod schemas for query params                                | `pageQueryBase`, `findOneQuery`          |

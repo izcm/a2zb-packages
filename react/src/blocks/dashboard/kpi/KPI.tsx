@@ -14,7 +14,7 @@ export type KPIProps = Omit<ComponentProps<"div">, "children"> & {
   relevant?: boolean;
 };
 
-// unstyled by default — pass className="kpi" (from @a2zb/styles) for the standard look
+// unstyled by default — pass className="kpi" (from ./styles.css) for the standard look
 export function KPI({
   label,
   value,

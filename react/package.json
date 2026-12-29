@@ -23,7 +23,8 @@
     "./illustrations/dashboard": {
       "types": "./dist/illustrations/dashboard/index.d.ts",
       "default": "./dist/illustrations/dashboard/index.js"
-    }
+    },
+    "./*.css": "./dist/*.css"
   },
   "dependencies": {
     "@a2zb/lib": "workspace:*",
@@ -68,7 +69,7 @@
     "yet-another-react-lightbox": "^3.33.1"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc && tsc-alias --resolve-full-paths",
+    "build": "rm -rf dist && node scripts/build-css.js && tsc && tsc-alias --resolve-full-paths",
     "playground": "vite playground --open",
     "test": "vitest run"
   }
