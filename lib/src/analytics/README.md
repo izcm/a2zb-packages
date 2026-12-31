@@ -134,4 +134,4 @@ const perMonth = countByGroup(orders, {
 
 ## Related
 
-- `@a2zb/react`: `KPI`, `Table` and `InteractiveBarChart` show these rows
+- `@a2zb/react`: `KPI`, `Table` and `BarChart` show these rows

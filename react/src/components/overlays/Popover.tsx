@@ -1,8 +1,8 @@
 import { useLayoutEffect } from "react";
 
 import { cn } from "@/lib/utils/cn.js";
-import { useClickOutside } from "@/hooks/use-click-outside.js";
-import { useFitToViewport } from "@/hooks/use-fit-to-viewport.js";
+import { useClickOutside } from "@/hooks/dom/use-click-outside.js";
+import { useFitToViewport } from "@/hooks/dom/use-fit-to-viewport.js";
 
 export type PopoverProps = {
   open: boolean;

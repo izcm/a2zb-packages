@@ -1,0 +1,42 @@
+/* opt-in legend look: <Legend itemClassName="btn chart-legend-item" />.
+   LegendItem sets aria-pressed, data-dimmed and --series-color itself */
+@layer components {
+  .chart-legend-item {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--fg);
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
+
+    [data-slot="dot"] {
+      flex-shrink: 0;
+    }
+
+    &[data-dimmed] {
+      color: var(--subtle);
+    }
+
+    /* only devices that can hover, so a tap doesn't leave the color stuck */
+    @media (hover: hover) {
+      &:hover {
+        color: var(--fg);
+        background-color: color-mix(in oklab, var(--accent) 8%, transparent);
+      }
+    }
+
+    /* after hover, so a selected item keeps its own color */
+    &[aria-pressed="true"] {
+      background-color: color-mix(
+        in oklab,
+        var(--series-color) 10%,
+        transparent
+      );
+    }
+  }
+}

@@ -5,7 +5,7 @@ import "./index.css";
 
 import { KPI, Panel, PanelHeader, Table } from "@/index.js";
 import {
-  InteractiveBarChart,
+  BarChart,
   Legend,
 } from "@/blocks/dashboard/charts/index.js";
 
@@ -39,40 +39,33 @@ function Item({ name, children }: { name: string; children: ReactNode }) {
 function DashboardTab() {
   return (
     <ul className="flex flex-col gap-10">
-      <Item name="KPI (no tone)">
+      <Item name="KPI">
         <Panel className="panel">
           <KPI className="kpi" label="Orders sent" value={69} />
         </Panel>
       </Item>
 
-      <Item name="KPI (advisory)">
-        {/* KPI has no color of its own, so the panel shows the tone */}
+      <Item name="KPI in a colored Panel">
+        {/* KPI has no color of its own, so the color goes on the panel */}
         <Panel className="panel border-advisory/40 bg-advisory/10">
-          <KPI className="kpi" label="Orders sent" value={69} tone="advisory" />
+          <KPI className="kpi" label="Orders sent" value={69} />
         </Panel>
       </Item>
 
       <Item name="KPI (not relevant)">
-        <KPI
-          className="kpi"
-          label="Returned"
-          value={16}
-          tone="caution"
-          relevant={false}
-        />
+        <KPI className="kpi" label="Returned" value={16} relevant={false} />
       </Item>
 
       <Item name="KPI and a chart in the same Panel">
         <Panel className="panel h-80">
-          <KPI className="kpi" label="Orders sent" value={69} tone="safe" />
+          <KPI className="kpi" label="Orders sent" value={69} />
           <div className="min-h-0 flex-1">
-            <InteractiveBarChart
+            <BarChart
               rows={MONTHS}
               filteredRows={MONTHS}
               dataKey="month"
-              series={[
-                { key: "sent", label: "Sent", color: "accent", sort: 0 },
-              ]}
+              series={[{ key: "sent", label: "Sent", color: "accent" }]}
+              tooltipClassName="chart-tooltip"
             />
           </div>
         </Panel>
@@ -91,28 +84,26 @@ function DashboardTab() {
         />
       </Item>
 
-      <Item name="InteractiveBarChart, with Legend">
+      <Item name="BarChart, with Legend">
         {/* the chart fills its parent, so the parent needs a height */}
         <div className="flex h-80 flex-col">
-          <InteractiveBarChart
+          <BarChart
             rows={MONTHS}
             filteredRows={MONTHS}
             dataKey="month"
             series={[
-              { key: "sent", label: "Sent", color: "accent", sort: 0 },
-              { key: "returned", label: "Returned", color: "warning", sort: 1 },
+              { key: "sent", label: "Sent", color: "accent" },
+              { key: "returned", label: "Returned", color: "warning" },
             ]}
-            legend={({ series, relevantKeys }) => (
-              <div className="flex gap-2">
-                {series.map((serie) => (
-                  <Legend
-                    key={serie.key}
-                    serie={serie}
-                    relevantKeys={relevantKeys}
-                    hasSelection={false}
-                  />
-                ))}
-              </div>
+            tooltipClassName="chart-tooltip"
+            legend={({ series }) => (
+              <Legend
+                aria-label="Series"
+                className="flex gap-2"
+                itemClassName="btn chart-legend-item w-full"
+                series={series}
+                selectedKeys={[]}
+              />
             )}
           />
         </div>

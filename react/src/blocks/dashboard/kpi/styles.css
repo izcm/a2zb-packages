@@ -1,6 +1,5 @@
 /* opt-in KPI look: <KPI className="kpi" />.
-   only the text, the same for every tone. KPI sets data-tone itself,
-   so the box around it can show the tone */
+   only the text, put it in a Panel for a box */
 @layer components {
   .kpi {
     display: flex;

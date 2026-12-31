@@ -1,7 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
 
-import type { Tone } from "../tones.js";
-
 // native <div> attributes (id, data-testid, …) are spread onto the <div>
 export type KPIProps = Omit<ComponentProps<"div">, "children"> & {
   label: ReactNode;
@@ -9,8 +7,7 @@ export type KPIProps = Omit<ComponentProps<"div">, "children"> & {
   // keys that occurred at least once), so it shows `fallback` instead
   value: ReactNode;
   fallback?: ReactNode;
-  tone?: Tone;
-  // false when a filter excludes this KPI: it shows "–" and its tone is empty
+  // false when a filter excludes this KPI: it shows "–"
   relevant?: boolean;
 };
 
@@ -19,16 +16,11 @@ export function KPI({
   label,
   value,
   fallback = "0",
-  tone,
   relevant = true,
   ...props
 }: KPIProps) {
   return (
-    <div
-      {...props}
-      data-relevant={relevant}
-      data-tone={relevant ? tone : "empty"}
-    >
+    <div {...props} data-relevant={relevant}>
       <div data-slot="label">{label}</div>
       <div data-slot="value">{relevant ? (value ?? fallback) : "–"}</div>
     </div>

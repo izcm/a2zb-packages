@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { useFitToViewport } from "@/hooks/use-fit-to-viewport.js";
+import { useFitToViewport } from "@/hooks/dom/use-fit-to-viewport.js";
 import { Info } from "@/lib/icons.js";
 import { cn } from "@/lib/utils/cn.js";
 

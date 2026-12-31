@@ -1,4 +1,4 @@
-import { InteractiveBarChart } from "@/blocks/dashboard/charts/InteractiveBarChart.js";
+import { BarChart } from "@/blocks/dashboard/charts/BarChart.js";
 import { KPI } from "@/blocks/dashboard/kpi/index.js";
 import { Panel, PanelHeader } from "@/blocks/dashboard/panel/index.js";
 import { Table } from "@/blocks/dashboard/table/index.js";
@@ -32,18 +32,13 @@ function Dashboard() {
 
       <div className="grid grid-cols-3 gap-4">
         <Panel className="panel">
-          <KPI className="kpi" label="Sent" value={total("sent")} tone="safe" />
+          <KPI className="kpi" label="Sent" value={total("sent")} />
         </Panel>
         <Panel className="panel">
-          <KPI
-            className="kpi"
-            label="Returned"
-            value={total("returned")}
-            tone="caution"
-          />
+          <KPI className="kpi" label="Returned" value={total("returned")} />
         </Panel>
         <Panel className="panel">
-          <KPI className="kpi" label="Lost" value={0} tone="empty" />
+          <KPI className="kpi" label="Lost" value={0} />
         </Panel>
       </div>
 
@@ -51,18 +46,13 @@ function Dashboard() {
         <Panel className="panel">
           <PanelHeader className="panel-header" heading="Per month" />
           <div className="min-h-0 flex-1">
-            <InteractiveBarChart
+            <BarChart
               rows={MONTHS}
               filteredRows={MONTHS}
               dataKey="month"
               series={[
-                { key: "sent", label: "Sent", color: "accent", sort: 0 },
-                {
-                  key: "returned",
-                  label: "Returned",
-                  color: "warning",
-                  sort: 1,
-                },
+                { key: "sent", label: "Sent", color: "accent" },
+                { key: "returned", label: "Returned", color: "warning" },
               ]}
             />
           </div>
