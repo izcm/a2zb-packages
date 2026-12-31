@@ -3,7 +3,13 @@ import {
   ArrowNavigationOptions,
   useArrowNavigation,
 } from "../use-arrow-navigation.js";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 
 /**
  * SHARED CONCEPTS FOR TESTS
@@ -47,6 +53,12 @@ describe("useArrowNavigation", () => {
       // focus is wrapped in act so the expects after it run on the changed state
       focus: (id: string) =>
         act(() => screen.getByRole("button", { name: id }).focus()),
+      // press a key on the item that has focus, eg press("ArrowRight")
+      // call focus first, otherwise no item gets the key press
+      // fireEvent uses act itself, so we don't need to
+      // hold a modifier key with eg press("ArrowRight", { ctrlKey: true })
+      press: (key: string, modifiers = {}) =>
+        fireEvent.keyDown(document.activeElement!, { key, ...modifiers }),
       // rerender the component => hook also rerenders with the new inputs
       rerender: (next: ArrowNavigationOptions) =>
         rerender(<Items {...options} />),
@@ -64,17 +76,63 @@ describe("useArrowNavigation", () => {
     expect(getTabStops()).toEqual(["123"]);
   });
 
-  it("wraps from the last item to the first, and from first item to the last");
+  it("wraps from the last item to the first, and from first item to the last", () => {});
+
   it(
     "makes the first enabled item the tab stop when the last focused item is removed or disabled",
   );
-  it("moves focus to the first item on Home");
-  it("moves focus to the last item on End");
-  it(
-    "ignores arrow keys, Home and End when a modifier key (ctrl, meta, alt, shift) is held",
+
+  it.each([
+    { key: "Home", position: "first", expected: "1" },
+    { key: "End", position: "last", expected: "4" },
+  ])("moves focus to the $position item on $key", ({ key, expected }) => {
+    const { focus, press, getTabStops } = renderWith({
+      ids: ["1", "2", "3", "4"],
+    });
+
+    focus("2");
+    press(key);
+
+    expect(getTabStops()).toEqual([expected]);
+  });
+
+  it.each(["ctrlKey", "metaKey", "altKey", "shiftKey"])(
+    "ignores arrow keys, Home and End when %s is held",
+    (modifier) => {
+      const { focus, press, getTabStops } = renderWith({
+        ids: ["1", "2", "3"],
+      });
+      focus("2");
+
+      for (const key of [
+        "ArrowLeft",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowDown",
+        "Home",
+        "End",
+      ]) {
+        press(key, { [modifier]: true });
+        // checked after every key, otherwise left and right cancel each other out
+        expect(getTabStops()).toEqual(["2"]);
+      }
+    },
   );
   it("does nothing on other keys, eg Enter and Space");
-  it("skips disabled items");
+
+  it("skips disabled items", () => {
+    const disabled = Array.from({ length: 3 }, (_, i) => `disabled_${i}`);
+
+    const { focus, press, getTabStops } = renderWith({
+      ids: ["enabled_1", ...disabled, "enabled_2"],
+      isDisabled: (id) => disabled.includes(id),
+    });
+
+    focus("enabled_1");
+    press("ArrowRight");
+
+    expect(getTabStops()).toEqual(["enabled_2"]);
+  });
 
   describe("on initial render", () => {
     it("makes the first item the only tab stop", () => {
@@ -90,7 +148,11 @@ describe("useArrowNavigation", () => {
       expect(getTabStops()).toEqual(["enabled"]);
     });
 
-    it("does not move focus on render");
+    it("does not move focus on render", () => {
+      renderWith({ ids: ["abc", "123"] });
+      // when nothing has focus, activeElement is the body
+      expect(document.activeElement).toBe(document.body);
+    });
   });
 
   describe("direction", () => {

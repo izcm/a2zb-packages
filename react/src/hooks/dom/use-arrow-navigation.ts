@@ -78,8 +78,16 @@ export function useArrowNavigation({
 
   // the props for one item, spread on the element that takes focus
   const getItemProps = (id: string) => ({
+    // el is the html element these props are spread on, eg the <button>.
+    // React calls ref for us when that element is:
+    // - added to the page: ref(el)
+    // - removed from the page: ref(null)
+    // - rerendered: ref(null) and then ref(el), because ref is a new function
+    //   on every render
+    // https://react.dev/reference/react-dom/components/common#ref-callback
     ref: (el: HTMLElement | null) => {
       if (el) elements.current.set(id, el);
+      // only tidies up, so the map doesn't keep elements that are gone
       else elements.current.delete(id);
     },
     tabIndex: id === tabStopId ? 0 : -1,
