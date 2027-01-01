@@ -9,11 +9,7 @@ import { Checkbox } from "@/components/input/Checkbox.js";
 import { Dropdown } from "@/components/dropdowns/Dropdown.js";
 import { SearchableGallery } from "@/components/navigation/SearchableGallery.js";
 
-import {
-  FilterGroup as FilterChip,
-  filterPopover,
-  filterSearchInput,
-} from "./FilterGroup.js";
+import { FilterGroup as FilterChip, filterSearchInput } from "./FilterGroup.js";
 
 export type ResourceFilterRegistry = Record<
   string,
@@ -45,11 +41,7 @@ type Props = {
   onToggle: (filterId: string, predicateId: string) => void;
 };
 
-export function FilterBar({
-  filterGroups,
-  filterRegistry,
-  onToggle,
-}: Props) {
+export function FilterBar({ filterGroups, filterRegistry, onToggle }: Props) {
   const activeFilterIds = new Set(filterGroups.map((filter) => filter.id));
   const isActive = (filter: string) => (activeFilterIds.has(filter) ? 1 : 0);
 
@@ -86,9 +78,6 @@ export function FilterBar({
       <div className="vertical-line h-6 self-center" />
 
       <Dropdown
-        options={pickedFilterId ? [] : filtersSorted}
-        onCommit={(option) => setPickedFilterId(option)}
-        isOptionDisabled={(option) => isActive(option) === 1}
         trigger={(open, onOpenChange) => (
           <button
             type="button"
@@ -124,27 +113,17 @@ export function FilterBar({
             <Funnel size={16} className="text-accent" />+ Add filter
           </button>
         )}
-        galleryItem={(option, handleCommit) => (
-          <div
-            onClick={() => handleCommit(option)}
-            className={cn(
-              "flex items-center gap-3 py-2 px-2 cursor-pointer",
-              "hover:bg-lowered/60",
-              option !== filtersSorted[filtersSorted.length - 1] &&
-                "border-b border-faint",
-            )}
-          >
-            <span className="text-accent/60 [&>svg]:size-4 [&>svg]:stroke-1.5">
-              {filterRegistry[option]?.icon}
-            </span>
-            {capitalize(option)}
-            <ChevronRight className="ml-auto text-muted" size={16} />
-          </div>
-        )}
-        footer={(close) =>
-          pickedFilterId && (
+        popoverProps={{
+          align: "left",
+          className: "popover filter-popover",
+        }}
+      >
+        {(close) =>
+          pickedFilterId ? (
+            // step 2: pick values
             <div className="flex flex-col gap-2 text-sm">
               <SearchableGallery
+                className="option-list"
                 options={filterRegistry[pickedFilterId]!.options}
                 getLabel={(option) => option.label}
                 getKey={(option) => option.id}
@@ -199,13 +178,34 @@ export function FilterBar({
                 </button>
               </div>
             </div>
+          ) : (
+            // step 1: pick a filter
+            <SearchableGallery
+              className="option-list"
+              options={filtersSorted}
+              onCommit={(option) => setPickedFilterId(option)}
+              isDisabled={(option) => isActive(option) === 1}
+              galleryItem={(option, handleCommit) => (
+                <div
+                  onClick={() => handleCommit(option)}
+                  className={cn(
+                    "flex items-center gap-3 py-2 px-2 cursor-pointer",
+                    "hover:bg-lowered/60",
+                    option !== filtersSorted[filtersSorted.length - 1] &&
+                      "border-b border-faint",
+                  )}
+                >
+                  <span className="text-accent/60 [&>svg]:size-4 [&>svg]:stroke-1.5">
+                    {filterRegistry[option]?.icon}
+                  </span>
+                  {capitalize(option)}
+                  <ChevronRight className="ml-auto text-muted" size={16} />
+                </div>
+              )}
+            />
           )
         }
-        popoverProps={{
-          align: "left",
-          contentClassName: filterPopover,
-        }}
-      />
+      </Dropdown>
     </>
   );
 }

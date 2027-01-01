@@ -47,8 +47,6 @@ type Props<T> = {
     openInWorkspace: () => void,
   ) => ReactNode;
   labels: ResourceListLabels;
-  // extra classes for the row wrapper Gallery/BatchSelect render around each item
-  itemClassName?: (isSelected: boolean) => string;
   filterChips?: ReactNode;
   detailsPanel: (item: T) => ReactNode;
   // caller-provided back button/link — navigation target and styling are
@@ -64,7 +62,6 @@ export function ResourceListView<T>({
   listItem,
   labels,
   back,
-  itemClassName,
   filterChips,
   detailsPanel,
 }: Props<T>) {
@@ -204,7 +201,6 @@ export function ResourceListView<T>({
                   </div>
                 </div>
               )}
-              className={itemClassName}
             />
           </div>
 

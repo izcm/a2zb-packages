@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 export type ArrowNavigationOptions = {
   /** The items' ids, in the order they are shown. */
@@ -11,6 +11,11 @@ export type ArrowNavigationOptions = {
    * Defaults to "both".
    */
   direction?: "horizontal" | "vertical" | "both";
+  /**
+   * The item Tab lands on before any item has had focus, eg the selected one.
+   * Only read on the first render.
+   */
+  initialFocusedId?: string;
 };
 
 // the keys that move to the previous and next item
@@ -26,15 +31,17 @@ const ARROW_KEYS = {
  * The whole group
  * The hook returns a function. Call it with an item's id, and spread the result on that item.
  *
- * The whole group is one Tab stop. Tab lands on the item that last had focus,
- * or on the first enabled item if there is none.
+ * The whole group is one Tab stop. Tab lands on the item that last had focus.
+ * Before any item has had focus, Tab lands on `initialFocusedId`, or on the
+ * first enabled item if there is none.
  *
  * Only handles focus: selection, markup and aria roles belong to the caller.
  *
  * @param options - see {@link ArrowNavigationOptions}
  * @returns an object with:
- *   - `getItemProps`: takes an item's id and returns its `ref`, `tabIndex`, `onFocus`
- *     and `onKeyDown`. Spread them on the element that takes focus, eg the `<button>`.
+ *   - `getItemProps`: takes an item's id and returns its `ref`, `tabIndex`, `onFocus`,
+ *     `onMouseDown` and `onKeyDown`. Spread them on the element that takes focus, eg
+ *     the `<button>`.
  * @example
  * const { getItemProps } = useArrowNavigation({ ids: ["a", "b"] });
  *
@@ -45,8 +52,9 @@ export function useArrowNavigation({
   ids,
   isDisabled,
   direction = "both",
+  initialFocusedId,
 }: ArrowNavigationOptions) {
-  const [focusedId, setFocusedId] = useState<string>();
+  const [focusedId, setFocusedId] = useState(initialFocusedId);
   const elements = useRef(new Map<string, HTMLElement>());
 
   const enabledIds = ids.filter((id) => !isDisabled?.(id));
@@ -54,6 +62,20 @@ export function useArrowNavigation({
   // the only item Tab can land on: the last focused one, or the first if
   // there is none or it was removed or disabled
   const tabStopId = enabledIds.find((id) => id === focusedId) ?? enabledIds[0];
+
+  // Tab only reaches the buttons and links inside the item Tab lands on.
+  // runs after every render, because the items can change
+  useEffect(() => {
+    elements.current.forEach((item) => {
+      item
+        .querySelectorAll<HTMLElement>(
+          "a, button, input, select, textarea, [tabindex]",
+        )
+        .forEach((el) => {
+          el.tabIndex = item.tabIndex;
+        });
+    });
+  });
 
   const { prev: prevKeys, next: nextKeys } = ARROW_KEYS[direction];
 
@@ -91,8 +113,13 @@ export function useArrowNavigation({
       else elements.current.delete(id);
     },
     tabIndex: id === tabStopId ? 0 : -1,
-    // also runs on click, so the arrow keys continue from the clicked item
+    // also runs on click, so the arrow keys continue from the clicked item.
+    // not in Safari, which doesn't focus a button on click
     onFocus: () => setFocusedId(id),
+    // runs when the mouse button goes down on the item, in Safari too
+    onMouseDown: () => {
+      if (!isDisabled?.(id)) setFocusedId(id);
+    },
     onKeyDown: (e: KeyboardEvent) => onKeyDown(e, id),
   });
 

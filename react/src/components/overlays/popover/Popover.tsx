@@ -11,7 +11,7 @@ export type PopoverProps = {
   children: React.ReactNode;
   align?: "left" | "right";
   /** Overrides the dropdown's default anchored positioning (e.g. to center it as a wide sheet). */
-  contentClassName?: string;
+  className?: string;
   /** Controlled open state — omit to let Popover manage it internally. */
 };
 
@@ -19,7 +19,7 @@ export function Popover({
   trigger,
   children,
   align = "left",
-  contentClassName,
+  className,
   open,
   onOpenChange,
 }: PopoverProps) {
@@ -41,13 +41,13 @@ export function Popover({
 
       {open && (
         <div
+          data-slot="popover"
           ref={contentRef}
           className={cn(
-            "absolute z-50 whitespace-nowrap bg-raised border border-line popover-in",
+            "absolute z-50",
             placement === "top" ? "bottom-full mb-1" : "top-full mt-1",
             align === "right" ? "right-0" : "left-0",
-            // align === "right" ? "-right-3" : "-left-3",
-            contentClassName,
+            className,
           )}
           // margin, not transform — popover-in animates transform
           style={{ marginLeft: shiftX }}

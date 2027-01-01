@@ -208,6 +208,23 @@ describe("useArrowNavigation", () => {
       expect(getTabStops()).toEqual(["enabled"]);
     });
 
+    it("makes `initialFocusedId` the tab stop", () => {
+      const { getTabStops } = renderWith({
+        ids: ["abc", "123", "xyz"],
+        initialFocusedId: "123",
+      });
+      expect(getTabStops()).toEqual(["123"]);
+    });
+
+    it("makes the first enabled item the tab stop when `initialFocusedId` is disabled", () => {
+      const { getTabStops } = renderWith({
+        ids: ["abc", "123", "xyz"],
+        initialFocusedId: "123",
+        isDisabled: (id) => id === "123",
+      });
+      expect(getTabStops()).toEqual(["abc"]);
+    });
+
     it("does not move focus on render", () => {
       renderWith({ ids: ["abc", "123"] });
       // when nothing has focus, activeElement is the body

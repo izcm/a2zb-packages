@@ -4,3 +4,7 @@
 @import "./blocks/dashboard/kpi/styles.css";
 @import "./blocks/dashboard/panel/styles.css";
 @import "./blocks/dashboard/table/styles.css";
+@import "./blocks/filtering/styles.css";
+@import "./components/navigation/gallery/styles.css";
+@import "./components/navigation/tabs/styles.css";
+@import "./components/overlays/popover/styles.css";

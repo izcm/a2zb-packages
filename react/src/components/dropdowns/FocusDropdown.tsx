@@ -1,10 +1,12 @@
 import { ComponentProps, ReactNode, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils/cn.js";
+import { useControllableState } from "@/hooks/use-controllable-state.js";
+import { useSearch } from "@/hooks/use-search.js";
 
 import { TextInput } from "../input/TextInput.js";
-import { Gallery } from "../navigation/Gallery.js";
-import { Popover, type PopoverProps } from "../overlays/Popover.js";
+import { Gallery } from "../navigation/gallery/Gallery.js";
+import { Popover, type PopoverProps } from "../overlays/popover/Popover.js";
 
 type BaseProps<T> = {
   options: T[];
@@ -30,12 +32,13 @@ export function FocusDropdown<T = string>({
   textInputProps,
   popoverProps,
 }: BaseProps<T>) {
-  const [internalOpen, setInternalOpen] = useState(false);
+  const [open, onOpenChange] = useControllableState(
+    popoverProps.open,
+    false,
+    popoverProps.onOpenChange,
+  );
 
-  const open = popoverProps.open ?? internalOpen;
-  const onOpenChange = popoverProps.onOpenChange ?? setInternalOpen;
-
-  const [search, setSearch] = useState("");
+  const { search, setSearch, results } = useSearch(options, getLabel);
 
   // track which item is selected in dropdown
   const [highlighted, setHighlighted] = useState<T | undefined>(undefined);
@@ -43,20 +46,6 @@ export function FocusDropdown<T = string>({
   const { htmlInputProps, ...restTextInputProps } = textInputProps;
 
   const inputRef = useRef<HTMLInputElement>(null);
-
-  // match if the query starts any word in the label — "e" matches "erik"
-  // and "issi engel" (second word starts with e), but not "irek"
-  const applicable = () => {
-    const query = search.toLowerCase();
-    if (!query) return options;
-
-    return options.filter((option) =>
-      getLabel(option)
-        .toLowerCase()
-        .split(/\s+/)
-        .some((word) => word.startsWith(query)),
-    );
-  };
 
   const handleCommit = (option: T) => {
     // keep focus on the input across a commit — otherwise the item you just
@@ -74,10 +63,7 @@ export function FocusDropdown<T = string>({
         open={open}
         onOpenChange={onOpenChange}
         align={popoverProps.align}
-        contentClassName={cn(
-          "w-full rounded shadow-lg",
-          popoverProps.contentClassName,
-        )}
+        className={cn("w-full rounded shadow-lg", popoverProps.className)}
         trigger={
           <TextInput
             {...restTextInputProps}
@@ -99,21 +85,14 @@ export function FocusDropdown<T = string>({
         }
       >
         <Gallery
-          items={applicable()}
+          items={results}
           getId={getKey}
           selected={highlighted}
           onSelect={setHighlighted}
           onEnter={handleCommit}
           galleryItem={(option) => galleryItem(option, handleCommit)}
-          htmlUlElementProps={{
-            role: "listbox",
-            className: "flex flex-col gap-0.5 max-h-[240px]",
-          }}
-          htmlLiElementProps={({ isSelected }) => ({
-            role: "option",
-            "aria-selected": isSelected,
-            className: "inset-focus",
-          })}
+          role="listbox"
+          className="option-list max-h-[240px] overflow-y-auto"
         />
       </Popover>
     </>

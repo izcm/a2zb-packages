@@ -4,10 +4,7 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 
 import { KPI, Panel, PanelHeader, Table } from "@/index.js";
-import {
-  BarChart,
-  Legend,
-} from "@/blocks/dashboard/charts/index.js";
+import { BarChart, Legend } from "@/blocks/dashboard/charts/index.js";
 
 import { DashboardIllustration } from "../src/illustrations/dashboard/index.js";
 
@@ -33,6 +30,29 @@ function Item({ name, children }: { name: string; children: ReactNode }) {
       <span className="text-xs text-subtle">{name}</span>
       {children}
     </li>
+  );
+}
+
+import { FilterChip } from "@/index.js"; // FilterGroup is exported as FilterChip
+
+const VALUES = ["01", "02", "03", "04"].map((id) => ({ id, content: id }));
+
+function FilterGroupDemo() {
+  const [checked, setChecked] = useState(["01", "02"]);
+
+  return (
+    <FilterChip
+      id="city"
+      label="city"
+      values={VALUES}
+      getLabel={(id) => id}
+      isChecked={(id) => checked.includes(id)}
+      onCheckedChange={(id, on) =>
+        setChecked((prev) =>
+          on ? [...prev, id] : prev.filter((x) => x !== id),
+        )
+      }
+    />
   );
 }
 
@@ -129,7 +149,7 @@ function DashboardTab() {
   );
 }
 
-const TABS = ["Dashboard", "Illustration"];
+const TABS = ["Dashboard", "Illustration", "Filtergroups"];
 
 function Playground() {
   const [tab, setTab] = useState(0);
@@ -153,6 +173,7 @@ function Playground() {
       <div style={{ maxWidth: 600 }}>
         {tab === 0 && <DashboardTab />}
         {tab === 1 && <DashboardIllustration />}
+        {tab === 2 && <FilterGroupDemo />}
       </div>
     </div>
   );

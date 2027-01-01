@@ -1,0 +1,32 @@
+/* opt-in tabs look: <Tabs className="tabs" /> */
+@layer components {
+  .tabs {
+    display: flex;
+    gap: 1.5rem;
+
+    [role="tab"] {
+      padding: 0.5rem;
+      border-bottom: 1px solid transparent;
+      font-size: 0.875rem;
+      line-height: calc(1.25 / 0.875);
+      color: var(--subtle);
+      cursor: pointer;
+    }
+
+    [role="tab"][aria-selected="true"] {
+      border-bottom-color: var(--accent);
+      font-weight: 500;
+      color: var(--fg);
+    }
+
+    [role="tab"]:focus-visible {
+      box-shadow: none;
+      background: var(--elevated);
+      color: var(--fg);
+    }
+
+    [role="tab"]:disabled {
+      cursor: default;
+    }
+  }
+}

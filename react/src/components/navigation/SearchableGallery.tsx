@@ -1,9 +1,10 @@
 import { ComponentProps, ReactNode, useState } from "react";
 
 import { cn } from "@/lib/utils/cn.js";
+import { useSearch } from "@/hooks/use-search.js";
 
 import { TextInput } from "../input/TextInput.js";
-import { Gallery } from "./Gallery.js";
+import { Gallery } from "./gallery/Gallery.js";
 
 type Props<T> = {
   options: T[];
@@ -22,22 +23,18 @@ type Props<T> = {
   onCommit: (option: T) => void;
 
   // fully excludes an option from interaction — no click, no Enter, no Tab
-  // focus, no arrow-key nav (ArrowRow/ArrowList handle this once given the
+  // focus, no arrow-key nav (Gallery handles this once given the
   // option). For "looks disabled but still reachable," don't use this —
   // just style it yourself in `galleryItem` instead.
   isDisabled?: (option: T) => boolean;
 
   textInputProps?: ComponentProps<typeof TextInput>;
-  galleryClassName?: {
-    arrowList?: string;
-    arrowRow?: (state: { isSelected: boolean; isDisabled?: boolean }) => string;
-  };
+  // goes on the list, eg. "option-list". The search box has its own, in textInputProps
+  className?: string;
 };
 
-// the search box + filtered list that Dropdown wraps in a popover — pulled
-// out so it can also be dropped in as plain content inside a popover that's
-// already open (eg. FilterBar's "+ Add filter" drill-down), without nesting
-// a second popover or re-implementing the search-filter logic.
+// a search box + filtered list. Put it inside a popover, eg. as the children
+// of Dropdown, or anywhere else.
 export function SearchableGallery<T = string>({
   options,
   getLabel = (option) => String(option),
@@ -48,26 +45,12 @@ export function SearchableGallery<T = string>({
   onCommit,
   isDisabled,
   textInputProps,
-  galleryClassName,
+  className,
 }: Props<T>) {
-  const [search, setSearch] = useState("");
+  const { search, setSearch, results } = useSearch(options, getLabel);
 
   // track which item is selected in dropdown
   const [highlighted, setHighlighted] = useState<T | undefined>(undefined);
-
-  // match if the query starts any word in the label — "e" matches "erik"
-  // and "issi engel" (second word starts with e), but not "irek"
-  const applicable = () => {
-    const query = search.toLowerCase();
-    if (!query || !searchable) return options;
-
-    return options.filter((option) =>
-      getLabel(option)
-        .toLowerCase()
-        .split(/\s+/)
-        .some((word) => word.startsWith(query)),
-    );
-  };
 
   const handleCommit = (option: T) => {
     onCommit(option);
@@ -92,24 +75,15 @@ export function SearchableGallery<T = string>({
       )}
 
       <Gallery
-        items={applicable()}
+        items={searchable ? results : options}
         getId={getKey}
         selected={highlighted}
         onSelect={setHighlighted}
         onEnter={handleCommit}
         isDisabled={isDisabled}
         galleryItem={(option) => galleryItem(option, handleCommit)}
-        htmlUlElementProps={{
-          role: "listbox",
-          className: cn("flex flex-col gap-0.5", galleryClassName?.arrowList),
-        }}
-        htmlLiElementProps={(state) => ({
-          role: "option",
-          className: cn(
-            "inset-focus rounded disabled-look",
-            galleryClassName?.arrowRow?.(state),
-          ),
-        })}
+        role="listbox"
+        className={className}
       />
     </>
   );

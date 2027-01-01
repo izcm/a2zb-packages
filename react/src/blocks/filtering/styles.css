@@ -1,0 +1,11 @@
+/* the look only the filters' popovers have, on top of .popover:
+   className="popover filter-popover" */
+@layer components {
+  .filter-popover {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 300px;
+    padding: 0.5rem 1rem;
+  }
+}

@@ -1,0 +1,58 @@
+/* opt-in looks, eg. <Gallery className="gallery" />.
+   Gallery sets data-selected and aria-disabled itself */
+@layer components {
+  .gallery > li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--raised);
+    cursor: pointer;
+    transition: border-color 150ms ease;
+
+    /* only devices that can hover, so a tap doesn't leave the color stuck */
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--accent);
+      }
+    }
+
+    /* after hover, so the selected item keeps its own color */
+    &[data-selected] {
+      border-color: var(--accent-muted);
+
+      svg {
+        color: var(--accent);
+      }
+    }
+
+    &[aria-disabled="true"] {
+      border-color: var(--line);
+      opacity: 0.6;
+      pointer-events: none;
+    }
+  }
+
+  /* the list in a dropdown: no boxes, just rows close together */
+  .option-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+
+    > li {
+      border-radius: var(--radius);
+
+      /* drawn inside the row, so a scrolling list doesn't cut it off */
+      &:focus-visible {
+        box-shadow: inset 0 0 0 2px var(--accent);
+      }
+
+      &[aria-disabled="true"] {
+        opacity: 0.4;
+        pointer-events: none;
+      }
+    }
+  }
+}

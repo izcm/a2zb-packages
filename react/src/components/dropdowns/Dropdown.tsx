@@ -1,98 +1,49 @@
-import { ComponentProps, ReactNode, useState } from "react";
+import { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/lib/utils/cn.js";
+import { useControllableState } from "@/hooks/use-controllable-state.js";
 
-import { TextInput } from "../input/TextInput.js";
-import { SearchableGallery } from "../navigation/SearchableGallery.js";
-import { Popover } from "../overlays/Popover.js";
+import { Popover } from "../overlays/popover/Popover.js";
 
-type Props<T> = {
-  options: T[];
-
-  getLabel?: (option: T) => string;
-  getKey?: (option: T) => string;
-
+type Props = {
+  // the button that opens the dropdown
   trigger: (open: boolean, onOpenChange: (open: boolean) => void) => ReactNode;
 
-  searchable?: boolean;
-  // after picking an item, fill the search box with its label — makes sense
-  // for single-select (confirms the pick) but not multi-select (you're
-  // often picking more than one, so the box shouldn't snap to the last one).
-  syncSearchOnCommit?: boolean;
+  // what the popover shows, eg. a SearchableGallery. `close` lets a button
+  // inside (eg. Done) close the popover without the caller needing its own
+  // open/close wiring.
+  children: (close: () => void) => ReactNode;
 
-  // extra chrome around the search input + list — a title/count row above,
-  // a "clear all"/"done" row below. `close` lets footer actions (eg. Done)
-  // close the popover without the caller needing its own open/close wiring.
-  header?: ReactNode;
-  footer?: (close: () => void) => ReactNode;
-
-  galleryItem: (option: T, handleCommit: (option: T) => void) => ReactNode;
-
-  onCommit: (option: T) => void;
-
-  isOptionDisabled?: (option: T) => boolean;
-
-  // omit both to let Dropdown manage its own open state internally
+  // omit `open` to let Dropdown manage its own open state internally.
+  // `onOpenChange` is called either way.
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 
-  popoverProps?: Pick<
-    ComponentProps<typeof Popover>,
-    "align" | "contentClassName"
-  >;
-  textInputProps?: ComponentProps<typeof TextInput>;
-  galleryClassName?: ComponentProps<typeof SearchableGallery>["galleryClassName"];
+  popoverProps?: Pick<ComponentProps<typeof Popover>, "align" | "className">;
 };
 
-export function Dropdown<T = string>({
-  options,
-  getLabel = (option) => String(option),
-  getKey = getLabel,
+export function Dropdown({
   trigger,
-  searchable = false,
-  syncSearchOnCommit = true,
-  header,
-  footer,
-  galleryItem,
-  onCommit,
-  isOptionDisabled,
+  children,
   open: openProp,
   onOpenChange: onOpenChangeProp,
   popoverProps,
-  textInputProps,
-  galleryClassName,
-}: Props<T>) {
-  const [internalOpen, setInternalOpen] = useState(false);
-  const open = openProp ?? internalOpen;
-  const onOpenChange = onOpenChangeProp ?? setInternalOpen;
+}: Props) {
+  const [open, onOpenChange] = useControllableState(
+    openProp,
+    false,
+    onOpenChangeProp,
+  );
 
   return (
     <Popover
       open={open}
       onOpenChange={onOpenChange}
       align={popoverProps?.align}
-      contentClassName={cn(
-        "w-max rounded shadow-panel",
-        popoverProps?.contentClassName,
-      )}
+      className={cn("w-max rounded shadow-panel", popoverProps?.className)}
       trigger={trigger(open, onOpenChange)}
     >
-      {header}
-
-      <SearchableGallery
-        options={options}
-        getLabel={getLabel}
-        getKey={getKey}
-        searchable={searchable}
-        syncSearchOnCommit={syncSearchOnCommit}
-        galleryItem={galleryItem}
-        onCommit={onCommit}
-        textInputProps={textInputProps}
-        galleryClassName={galleryClassName}
-        isDisabled={isOptionDisabled}
-      />
-
-      {footer?.(() => onOpenChange(false))}
+      {children(() => onOpenChange(false))}
     </Popover>
   );
 }

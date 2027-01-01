@@ -1,0 +1,8 @@
+@layer components {
+  .popover {
+    background-color: var(--elevated);
+    border: 1px solid var(--line);
+    white-space: nowrap;
+    animation: popoverIn 0.15s ease-out;
+  }
+}

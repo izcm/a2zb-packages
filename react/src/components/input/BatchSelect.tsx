@@ -2,7 +2,7 @@ import { ComponentProps, ReactNode, SetStateAction } from "react";
 
 import { cn } from "@/lib/utils/cn.js";
 
-import { Gallery } from "../navigation/Gallery.js";
+import { Gallery } from "../navigation/gallery/Gallery.js";
 
 // most actions are a single button — pass label/icon/onClick and BatchSelect
 // renders it. For anything shaped differently (e.g. a "Mark as ▾" dropdown),
@@ -25,7 +25,8 @@ type Props<T> = {
   // passing `selected` from parent, this way user can switch tab and keyboard nav continues at the same place in list
   selected?: T;
   onSelect: (item: T) => void;
-  className?: (isSelected: boolean) => string;
+  // goes on the list. Style the rows from css: `> li` and `> li[data-selected]`
+  className?: string;
   // parent renders the row; we hand it `picked`, the selected count, and own the toggle
   galleryItem: (
     item: T,
@@ -112,10 +113,7 @@ export function BatchSelect<T>({
         getId={getId}
         selected={selected}
         onSelect={onSelect}
-        htmlUlElementProps={{ className: "flex flex-col gap-2 p-1" }}
-        htmlLiElementProps={({ isSelected }) => ({
-          className: cn("rounded", className?.(isSelected)),
-        })}
+        className={cn("flex flex-col gap-2 p-1 *:rounded", className)}
         galleryItem={(item) => {
           const picked = batchSelected.includes(getId(item));
           return galleryItem(item, picked, batchSelected.length, toggle);
