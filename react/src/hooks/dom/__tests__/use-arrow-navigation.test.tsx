@@ -60,8 +60,7 @@ describe("useArrowNavigation", () => {
       press: (key: string, modifiers = {}) =>
         fireEvent.keyDown(document.activeElement!, { key, ...modifiers }),
       // rerender the component => hook also rerenders with the new inputs
-      rerender: (next: ArrowNavigationOptions) =>
-        rerender(<Items {...options} />),
+      rerender: (next: ArrowNavigationOptions) => rerender(<Items {...next} />),
     };
   }
 
@@ -76,11 +75,33 @@ describe("useArrowNavigation", () => {
     expect(getTabStops()).toEqual(["123"]);
   });
 
-  it("wraps from the last item to the first, and from first item to the last", () => {});
+  it("wraps from the last item to the first, and from first item to the last", () => {
+    const { focus, press, getTabStops } = renderWith({
+      ids: ["1", "2", "3", "4"],
+    });
 
-  it(
-    "makes the first enabled item the tab stop when the last focused item is removed or disabled",
-  );
+    // wrap backwards, first => last
+    focus("1");
+
+    press("ArrowUp");
+    expect(getTabStops()).toEqual(["4"]);
+
+    // if expectation succeeded it means we are at the last item
+    // wrap forwards, last => first
+    press("ArrowDown");
+    expect(getTabStops()).toEqual(["1"]);
+  });
+
+  it("makes the first enabled item the tab stop when the last focused item is removed or disabled", () => {
+    const { focus, rerender, getTabStops } = renderWith({
+      ids: ["abc", "123", "xyz"],
+    });
+
+    focus("abc");
+    rerender({ ids: ["abc", "123"], isDisabled: (id) => id === "abc" });
+
+    expect(getTabStops()).toEqual(["123"]);
+  });
 
   it.each([
     { key: "Home", position: "first", expected: "1" },
@@ -118,7 +139,46 @@ describe("useArrowNavigation", () => {
       }
     },
   );
-  it("does nothing on other keys, eg Enter and Space");
+
+  // fireEvent is a thin wrapper around the browser's `dispatchEvent` API
+  // https://testing-library.com/docs/user-event/intro/#differences-from-fireevent
+  //
+  // dispatchEvent invokes all applicable event handlers synchronously.
+  // an event handler is applicable when all of these are true:
+  // 1. it is for THE SAME EVENT TYPE, eg onKeyDown for a keydown event
+  // 2. it is on the element the event is dispatched on, OR on one of its parents
+  // 3. no handler that ran before it called e.stopPropagation()
+  //
+  // then it returns:
+  // - false: the event is cancelable, AND one of those handlers called
+  //   e.preventDefault()
+  // - true: otherwise
+  // https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/dispatchEvent#return_value
+  //
+  // cancelable is a property on the event, `event.cancelable`. it says whether
+  // e.preventDefault() works on the dispatched event:
+  // - true: it stops what the browser normally does, eg clicking the button on Enter
+  // - false: it does nothing
+  //
+  // useArrowNavigation does not set cancelable. it is set by whatever creates the event:
+  // - THE BROWSER creates the event when a user does something, and the event type
+  //   decides the value:
+  //   - keydown and click: `cancelable: true`
+  //   - focus and blur: `cancelable: false`
+  // - FIREEVENT creates the event in these tests, since there is no user. it uses the
+  //   same values as the browser, so fireEvent.keyDown sets `cancelable: true`
+  //   https://github.com/testing-library/dom-testing-library/blob/main/src/event-map.js
+  // - OUR OWN CODE could create one with `new KeyboardEvent("keydown")`. then it is
+  //   `cancelable: false`, unless we write `{ cancelable: true }`. we don't do this
+  it.each([
+    ["Enter", "Enter"],
+    ["Space", " "],
+  ])("does nothing on %s", (_name, key) => {
+    const { focus, press } = renderWith({ ids: ["abc"] });
+    focus("abc");
+    // press returns false if the hook called e.preventDefault()
+    expect(press(key)).toBe(true);
+  });
 
   it("skips disabled items", () => {
     const disabled = Array.from({ length: 3 }, (_, i) => `disabled_${i}`);
@@ -156,8 +216,52 @@ describe("useArrowNavigation", () => {
   });
 
   describe("direction", () => {
-    it("works in both directions by default");
-    it("only works with left / right arrows for horizontal mode");
-    it("only works with up / down arrows for vertical mode");
+    // focus the middle item, press the key and return the tab stops:
+    // ["1"] = moved to previous, ["3"] = moved to next, ["2"] = key was ignored
+    function pressFromMiddle(
+      key: string,
+      direction?: ArrowNavigationOptions["direction"],
+    ) {
+      const { focus, press, getTabStops } = renderWith({
+        ids: ["1", "2", "3"],
+        direction,
+      });
+      focus("2");
+      press(key);
+      return getTabStops();
+    }
+
+    it.each([
+      { key: "ArrowLeft", expected: "1" },
+      { key: "ArrowUp", expected: "1" },
+      { key: "ArrowRight", expected: "3" },
+      { key: "ArrowDown", expected: "3" },
+    ])("works in both directions by default: $key", ({ key, expected }) => {
+      expect(pressFromMiddle(key)).toEqual([expected]);
+    });
+
+    it.each([
+      { key: "ArrowLeft", expected: "1" },
+      { key: "ArrowRight", expected: "3" },
+      { key: "ArrowUp", expected: "2" },
+      { key: "ArrowDown", expected: "2" },
+    ])(
+      "only works with left / right arrows for horizontal mode: $key",
+      ({ key, expected }) => {
+        expect(pressFromMiddle(key, "horizontal")).toEqual([expected]);
+      },
+    );
+
+    it.each([
+      { key: "ArrowUp", expected: "1" },
+      { key: "ArrowDown", expected: "3" },
+      { key: "ArrowLeft", expected: "2" },
+      { key: "ArrowRight", expected: "2" },
+    ])(
+      "only works with up / down arrows for vertical mode: $key",
+      ({ key, expected }) => {
+        expect(pressFromMiddle(key, "vertical")).toEqual([expected]);
+      },
+    );
   });
 });
