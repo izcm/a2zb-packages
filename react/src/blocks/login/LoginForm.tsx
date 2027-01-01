@@ -4,7 +4,7 @@ import { Lock, Mail } from "@/lib/icons.js";
 
 import { Spinner } from "@/components/feedback/Spinner.js";
 import { rejectWith } from "@/components/feedback/toast.js";
-import { TextInput } from "@/components/input/TextInput.js";
+import { TextInput } from "@/components/input/text-input/TextInput.js";
 
 export type OIDCProvider = {
   label: ReactNode;
@@ -82,24 +82,20 @@ export function LoginForm({
       >
         <div className="flex flex-col gap-2">
           <TextInput
-            className={inputClassName}
-            htmlInputProps={{
-              name: "username",
-              placeholder: "Email address",
-              "aria-label": "Email address",
-              required: true,
-            }}
+            className={cn("input-box", inputClassName)}
+            name="username"
+            placeholder="Email address"
+            aria-label="Email address"
+            required
             startIcon={<Mail size={16} />}
           />
           <TextInput
-            className={inputClassName}
-            htmlInputProps={{
-              name: "password",
-              placeholder: "Password",
-              "aria-label": "Password",
-              type: "password",
-              required: true,
-            }}
+            className={cn("input-box", inputClassName)}
+            name="password"
+            placeholder="Password"
+            aria-label="Password"
+            type="password"
+            required
             startIcon={<Lock size={16} />}
           />
         </div>

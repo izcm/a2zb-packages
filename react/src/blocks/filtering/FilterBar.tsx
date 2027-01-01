@@ -131,10 +131,8 @@ export function FilterBar({ filterGroups, filterRegistry, onToggle }: Props) {
                 syncSearchOnCommit={false}
                 onCommit={() => {}}
                 textInputProps={{
-                  htmlInputProps: {
-                    autoFocus: true,
-                    // placeholder: "Search status...",
-                  },
+                  autoFocus: true,
+                  // placeholder: "Search status...",
                   startIcon: <Search size={16} />,
                   className: filterSearchInput,
                 }}

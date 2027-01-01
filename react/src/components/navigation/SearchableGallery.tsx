@@ -3,7 +3,7 @@ import { ComponentProps, ReactNode, useState } from "react";
 import { cn } from "@/lib/utils/cn.js";
 import { useSearch } from "@/hooks/use-search.js";
 
-import { TextInput } from "../input/TextInput.js";
+import { TextInput } from "../input/text-input/TextInput.js";
 import { Gallery } from "./gallery/Gallery.js";
 
 type Props<T> = {
@@ -28,7 +28,8 @@ type Props<T> = {
   // just style it yourself in `galleryItem` instead.
   isDisabled?: (option: T) => boolean;
 
-  textInputProps?: ComponentProps<typeof TextInput>;
+  // value and onChange belong to the search, so they can't be passed
+  textInputProps?: Omit<ComponentProps<typeof TextInput>, "value" | "onChange">;
   // goes on the list, eg. "option-list". The search box has its own, in textInputProps
   className?: string;
 };
@@ -57,20 +58,14 @@ export function SearchableGallery<T = string>({
     if (syncSearchOnCommit) setSearch(getLabel(option));
   };
 
-  const { htmlInputProps, ...restTextInputProps } = textInputProps ?? {};
-
   return (
     <>
       {searchable && (
         <TextInput
-          {...restTextInputProps}
+          {...textInputProps}
           value={search}
-          htmlInputProps={{
-            onChange: (e) => setSearch(e.currentTarget.value),
-            className: "text-fg",
-            ...htmlInputProps,
-          }}
-          className={cn("h-10 w-full", restTextInputProps.className)}
+          onChange={(e) => setSearch(e.currentTarget.value)}
+          className={cn("h-10 w-full", textInputProps?.className)}
         />
       )}
 

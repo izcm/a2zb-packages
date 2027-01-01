@@ -10,7 +10,8 @@ import { Dropdown } from "@/components/dropdowns/Dropdown.js";
 import { SearchableGallery } from "@/components/navigation/SearchableGallery.js";
 
 // search box shared by a chip's value list and FilterBar's "+ Add filter" list
-export const filterSearchInput = "h-9 rounded-xl bg-accent/4 my-1 mx-auto";
+export const filterSearchInput =
+  "input-box h-9 rounded-xl bg-accent/4 my-1 mx-auto";
 
 export type FilterGroupProps = {
   id: string;
@@ -122,10 +123,8 @@ export function FilterGroup({
               syncSearchOnCommit={false}
               onCommit={() => {}}
               textInputProps={{
-                htmlInputProps: {
-                  autoFocus: true,
-                  // placeholder: "Search status...",
-                },
+                autoFocus: true,
+                // placeholder: "Search status...",
                 startIcon: <Search size={16} />,
                 className: filterSearchInput,
               }}

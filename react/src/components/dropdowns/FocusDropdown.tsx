@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils/cn.js";
 import { useControllableState } from "@/hooks/use-controllable-state.js";
 import { useSearch } from "@/hooks/use-search.js";
 
-import { TextInput } from "../input/TextInput.js";
+import { TextInput } from "../input/text-input/TextInput.js";
 import { Gallery } from "../navigation/gallery/Gallery.js";
 import { Popover, type PopoverProps } from "../overlays/popover/Popover.js";
 
@@ -13,7 +13,11 @@ type BaseProps<T> = {
   // Defaults to String(option), which is exactly identity for T = string.
   getLabel?: (option: T) => string;
   getKey?: (option: T) => string;
-  textInputProps: ComponentProps<typeof TextInput>;
+  // these four belong to the dropdown, so they can't be passed
+  textInputProps: Omit<
+    ComponentProps<typeof TextInput>,
+    "value" | "onChange" | "onFocus" | "ref"
+  >;
   // Display only — no handlers. Click and Enter both commit via `onCommit`.
   galleryItem: (option: T, handleCommit: (option: T) => void) => ReactNode;
   onCommit: (option: T) => void;
@@ -43,8 +47,6 @@ export function FocusDropdown<T = string>({
   // track which item is selected in dropdown
   const [highlighted, setHighlighted] = useState<T | undefined>(undefined);
 
-  const { htmlInputProps, ...restTextInputProps } = textInputProps;
-
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleCommit = (option: T) => {
@@ -66,21 +68,14 @@ export function FocusDropdown<T = string>({
         className={cn("w-full rounded shadow-lg", popoverProps.className)}
         trigger={
           <TextInput
-            {...restTextInputProps}
+            aria-haspopup="listbox"
+            aria-expanded={open}
+            {...textInputProps}
+            ref={inputRef}
             value={search}
-            htmlInputProps={{
-              ref: inputRef,
-              onChange: (e) => setSearch(e.currentTarget.value),
-
-              onFocus: () => onOpenChange(true),
-
-              "aria-haspopup": "listbox",
-              "aria-expanded": open,
-
-              className: "text-fg",
-              ...htmlInputProps,
-            }}
-            className={cn("h-10 w-full", restTextInputProps.className)}
+            onChange={(e) => setSearch(e.currentTarget.value)}
+            onFocus={() => onOpenChange(true)}
+            className={cn("h-10 w-full", textInputProps.className)}
           />
         }
       >

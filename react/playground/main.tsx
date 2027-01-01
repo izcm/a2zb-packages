@@ -3,8 +3,10 @@ import { createRoot } from "react-dom/client";
 
 import "./index.css";
 
-import { KPI, Panel, PanelHeader, Table } from "@/index.js";
+import { KPI, Panel, PanelHeader, Table, TextInput } from "@/index.js";
 import { BarChart, Legend } from "@/blocks/dashboard/charts/index.js";
+
+import { Search } from "@/lib/icons.js";
 
 import { DashboardIllustration } from "../src/illustrations/dashboard/index.js";
 
@@ -53,6 +55,44 @@ function FilterGroupDemo() {
         )
       }
     />
+  );
+}
+
+// submitLabel shows while the text is different from value
+function SubmitLabelDemo() {
+  const [value, setValue] = useState("abc123");
+
+  return (
+    <TextInput
+      className="input-box"
+      aria-label="Text"
+      value={value}
+      onSubmit={setValue}
+      submitLabel="Save"
+    />
+  );
+}
+
+function CoreTab() {
+  return (
+    <ul className="flex flex-col gap-10">
+      <Item name="TextInput as a search box">
+        <TextInput
+          className="input-box"
+          placeholder="Search"
+          aria-label="Search"
+          startIcon={<Search size={16} />}
+        />
+      </Item>
+
+      <Item name="TextInput with a submitLabel (type something, then press Enter)">
+        <SubmitLabelDemo />
+      </Item>
+
+      <Item name="FilterGroup">
+        <FilterGroupDemo />
+      </Item>
+    </ul>
   );
 }
 
@@ -149,7 +189,7 @@ function DashboardTab() {
   );
 }
 
-const TABS = ["Dashboard", "Illustration", "Filtergroups"];
+const TABS = ["Dashboard", "Illustration", "Core"];
 
 function Playground() {
   const [tab, setTab] = useState(0);
@@ -173,7 +213,7 @@ function Playground() {
       <div style={{ maxWidth: 600 }}>
         {tab === 0 && <DashboardTab />}
         {tab === 1 && <DashboardIllustration />}
-        {tab === 2 && <FilterGroupDemo />}
+        {tab === 2 && <CoreTab />}
       </div>
     </div>
   );

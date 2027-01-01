@@ -1,0 +1,42 @@
+@layer components {
+  .input-box {
+    align-items: center;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+
+    &:focus-within {
+      outline: none;
+      border-color: color-mix(in oklab, var(--accent) 35%, var(--line));
+      box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 5%, transparent);
+      background: color-mix(in oklab, var(--raised) 8%, var(--accent) 5%);
+    }
+
+    > input {
+      padding: 0.5rem 1rem;
+      color: var(--fg);
+      outline: none;
+
+      &:focus {
+        background: transparent;
+        box-shadow: none;
+        border-color: transparent;
+      }
+    }
+
+    [data-slot="start-icon"] {
+      margin-left: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* the hint shown after typing: enter icon + text */
+    [data-slot="submit-label"] {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-right: 0.75rem;
+      font-size: 0.75rem;
+      line-height: calc(1 / 0.75);
+      color: var(--muted);
+    }
+  }
+}
