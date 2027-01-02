@@ -15,7 +15,6 @@ type Props = Omit<ComponentProps<"input">, "value" | "onSubmit"> & {
 };
 
 // internal state is added. then render only happens on submit
-
 export function TextInput({
   value,
   onSubmit,

@@ -40,7 +40,7 @@ export function Dropdown({
       open={open}
       onOpenChange={onOpenChange}
       align={popoverProps?.align}
-      className={cn("w-max rounded shadow-panel", popoverProps?.className)}
+      className={cn("w-max", popoverProps?.className)}
       trigger={trigger(open, onOpenChange)}
     >
       {children(() => onOpenChange(false))}

@@ -2,14 +2,13 @@ import { useState, ReactNode } from "react";
 
 import { capitalize } from "@a2zb/lib";
 
-import { cn } from "@/lib/utils/cn.js";
-import { ChevronRight, Funnel, Search } from "@/lib/icons.js";
+import { ChevronRight, Funnel } from "@/lib/icons.js";
 
-import { Checkbox } from "@/components/input/Checkbox.js";
 import { Dropdown } from "@/components/dropdowns/Dropdown.js";
-import { SearchableGallery } from "@/components/navigation/SearchableGallery.js";
+import { Gallery } from "@/components/navigation/gallery/Gallery.js";
 
-import { FilterGroup as FilterChip, filterSearchInput } from "./FilterGroup.js";
+import { FilterGroup as FilterChip } from "./FilterGroup.js";
+import { FilterOptions } from "./FilterOptions.js";
 
 export type ResourceFilterRegistry = Record<
   string,
@@ -39,9 +38,16 @@ type Props = {
   filterGroups: ActiveFilter[];
   filterRegistry: ResourceFilterRegistry;
   onToggle: (filterId: string, predicateId: string) => void;
+  // goes on the outermost <div>, eg. "filter-bar" (from ./styles.css)
+  className?: string;
 };
 
-export function FilterBar({ filterGroups, filterRegistry, onToggle }: Props) {
+export function FilterBar({
+  filterGroups,
+  filterRegistry,
+  onToggle,
+  className,
+}: Props) {
   const activeFilterIds = new Set(filterGroups.map((filter) => filter.id));
   const isActive = (filter: string) => (activeFilterIds.has(filter) ? 1 : 0);
 
@@ -53,11 +59,12 @@ export function FilterBar({ filterGroups, filterRegistry, onToggle }: Props) {
   const [stagedPredicateIds, setStagedPredicateIds] = useState<string[]>([]);
 
   return (
-    <>
+    <div className={className}>
       {filterGroups.map((filter) => (
         <FilterChip
           key={filter.id}
           id={filter.id}
+          className="filter-group"
           label={filter.id}
           values={(filterRegistry[filter.id]?.options ?? []).map((option) => ({
             id: option.id,
@@ -75,12 +82,13 @@ export function FilterBar({ filterGroups, filterRegistry, onToggle }: Props) {
         />
       ))}
 
-      <div className="vertical-line h-6 self-center" />
+      <div data-slot="divider" />
 
       <Dropdown
         trigger={(open, onOpenChange) => (
           <button
             type="button"
+            data-slot="add-filter"
             aria-haspopup="listbox"
             aria-expanded={open}
             onClick={() => {
@@ -90,13 +98,12 @@ export function FilterBar({ filterGroups, filterRegistry, onToggle }: Props) {
               }
               onOpenChange(!open);
             }}
-            className="
-              group relative chip border-transparent
-              flex items-center gap-3
-              px-4 rounded-full text-sm h-10
-              hover:border hover:border-accent/20"
+            className="relative"
           >
-            <svg className="pointer-events-none absolute inset-0 size-full group-hover:hidden">
+            <svg
+              data-slot="outline"
+              className="pointer-events-none absolute inset-0 size-full"
+            >
               <rect
                 x="0.5"
                 y="0.5"
@@ -110,7 +117,7 @@ export function FilterBar({ filterGroups, filterRegistry, onToggle }: Props) {
                 opacity={0.4}
               />
             </svg>
-            <Funnel size={16} className="text-accent" />+ Add filter
+            <Funnel data-slot="icon" size={16} />+ Add filter
           </button>
         )}
         popoverProps={{
@@ -121,47 +128,30 @@ export function FilterBar({ filterGroups, filterRegistry, onToggle }: Props) {
         {(close) =>
           pickedFilterId ? (
             // step 2: pick values
-            <div className="flex flex-col gap-2 text-sm">
-              <SearchableGallery
-                className="option-list"
-                options={filterRegistry[pickedFilterId]!.options}
-                getLabel={(option) => option.label}
-                getKey={(option) => option.id}
+            <>
+              <FilterOptions
+                options={filterRegistry[pickedFilterId]!.options.map(
+                  ({ id, label }) => ({
+                    id,
+                    label,
+                    content: filterRegistry[pickedFilterId]!.renderLabel(id),
+                  }),
+                )}
                 searchable={filterRegistry[pickedFilterId]!.searchable}
-                syncSearchOnCommit={false}
-                onCommit={() => {}}
-                textInputProps={{
-                  autoFocus: true,
-                  // placeholder: "Search status...",
-                  startIcon: <Search size={16} />,
-                  className: filterSearchInput,
-                }}
-                galleryItem={(option) => {
-                  const checked = stagedPredicateIds.includes(option.id);
-                  return (
-                    <label className="flex items-center gap-3 h-10 rounded cursor-pointer hover:bg-lowered/60">
-                      <Checkbox
-                        checked={checked}
-                        onChange={() =>
-                          setStagedPredicateIds((prev) =>
-                            checked
-                              ? prev.filter((id) => id !== option.id)
-                              : [...prev, option.id],
-                          )
-                        }
-                      />
-                      {filterRegistry[pickedFilterId]!.renderLabel(option.id)}
-                    </label>
-                  );
-                }}
+                isChecked={(id) => stagedPredicateIds.includes(id)}
+                onCheckedChange={(id, checked) =>
+                  setStagedPredicateIds((prev) =>
+                    checked ? [...prev, id] : prev.filter((x) => x !== id),
+                  )
+                }
               />
 
-              <div className="horizontal-line" />
-              <div className="flex justify-between items-center">
-                <span className="text-xs text-subtle">
+              <div data-slot="footer">
+                <span data-slot="selected-count">
                   {stagedPredicateIds.length} selected
                 </span>
                 <button
+                  data-slot="done"
                   className="btn btn-primary"
                   onClick={() => {
                     stagedPredicateIds.forEach((id) =>
@@ -175,35 +165,30 @@ export function FilterBar({ filterGroups, filterRegistry, onToggle }: Props) {
                   Done
                 </button>
               </div>
-            </div>
+            </>
           ) : (
             // step 1: pick a filter
-            <SearchableGallery
+            <Gallery
+              role="listbox"
               className="option-list"
-              options={filtersSorted}
-              onCommit={(option) => setPickedFilterId(option)}
+              items={filtersSorted}
+              getId={(option) => option}
+              onEnter={setPickedFilterId}
               isDisabled={(option) => isActive(option) === 1}
-              galleryItem={(option, handleCommit) => (
+              galleryItem={(option) => (
                 <div
-                  onClick={() => handleCommit(option)}
-                  className={cn(
-                    "flex items-center gap-3 py-2 px-2 cursor-pointer",
-                    "hover:bg-lowered/60",
-                    option !== filtersSorted[filtersSorted.length - 1] &&
-                      "border-b border-faint",
-                  )}
+                  data-slot="filter-dimension"
+                  onClick={() => setPickedFilterId(option)}
                 >
-                  <span className="text-accent/60 [&>svg]:size-4 [&>svg]:stroke-1.5">
-                    {filterRegistry[option]?.icon}
-                  </span>
+                  <span data-slot="icon">{filterRegistry[option]?.icon}</span>
                   {capitalize(option)}
-                  <ChevronRight className="ml-auto text-muted" size={16} />
+                  <ChevronRight size={16} />
                 </div>
               )}
             />
           )
         }
       </Dropdown>
-    </>
+    </div>
   );
 }

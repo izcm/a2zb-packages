@@ -35,7 +35,7 @@ function Item({ name, children }: { name: string; children: ReactNode }) {
   );
 }
 
-import { FilterChip } from "@/index.js"; // FilterGroup is exported as FilterChip
+import { FilterBar, FilterChip } from "@/index.js"; // FilterGroup is exported as FilterChip
 
 const VALUES = ["01", "02", "03", "04"].map((id) => ({ id, content: id }));
 
@@ -44,6 +44,7 @@ function FilterGroupDemo() {
 
   return (
     <FilterChip
+      className="filter-group"
       id="city"
       label="city"
       values={VALUES}
@@ -53,6 +54,48 @@ function FilterGroupDemo() {
         setChecked((prev) =>
           on ? [...prev, id] : prev.filter((x) => x !== id),
         )
+      }
+    />
+  );
+}
+
+const FILTERS = {
+  city: {
+    searchable: true,
+    options: ["01", "02", "03", "04"].map((id) => ({ id, label: id })),
+    renderLabel: (id: string) => id,
+  },
+  person: {
+    searchable: false,
+    options: ["05", "06", "07"].map((id) => ({ id, label: id })),
+    renderLabel: (id: string) => id,
+  },
+};
+
+function FilterBarDemo() {
+  // the checked values of each filter, eg. { city: ["01", "02"] }
+  const [checked, setChecked] = useState<Record<string, string[]>>({
+    city: ["01", "02"],
+  });
+
+  return (
+    <FilterBar
+      className="filter-bar"
+      filterRegistry={FILTERS}
+      // only the filters with something checked
+      filterGroups={Object.entries(checked)
+        .filter(([, ids]) => ids.length > 0)
+        .map(([id, ids]) => ({ id, predicates: ids.map((id) => ({ id })) }))}
+      onToggle={(filterId, id) =>
+        setChecked((prev) => {
+          const ids = prev[filterId] ?? [];
+          return {
+            ...prev,
+            [filterId]: ids.includes(id)
+              ? ids.filter((x) => x !== id)
+              : [...ids, id],
+          };
+        })
       }
     />
   );
@@ -91,6 +134,10 @@ function CoreTab() {
 
       <Item name="FilterGroup">
         <FilterGroupDemo />
+      </Item>
+
+      <Item name="FilterBar">
+        <FilterBarDemo />
       </Item>
     </ul>
   );

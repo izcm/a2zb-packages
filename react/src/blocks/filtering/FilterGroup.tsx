@@ -2,16 +2,11 @@ import { ReactNode } from "react";
 
 import { capitalize } from "@a2zb/lib";
 
-import { cn } from "@/lib/utils/cn.js";
-import { Cancel, ChevronDown, Search } from "@/lib/icons.js";
+import { Cancel, ChevronDown } from "@/lib/icons.js";
 
-import { Checkbox } from "@/components/input/Checkbox.js";
 import { Dropdown } from "@/components/dropdowns/Dropdown.js";
-import { SearchableGallery } from "@/components/navigation/SearchableGallery.js";
 
-// search box shared by a chip's value list and FilterBar's "+ Add filter" list
-export const filterSearchInput =
-  "input-box h-9 rounded-xl bg-accent/4 my-1 mx-auto";
+import { FilterOptions } from "./FilterOptions.js";
 
 export type FilterGroupProps = {
   id: string;
@@ -25,6 +20,8 @@ export type FilterGroupProps = {
   // plain text to search against, given a value's id — omit for filters
   // that shouldn't be searchable at all (searchable = this being defined)
   getLabel?: (id: string) => string;
+  // goes on the outermost <div>, eg. "filter-group" (from ./styles.css)
+  className?: string;
 };
 
 type FilterGroupItem = {
@@ -38,6 +35,7 @@ export function FilterGroup({
   isChecked,
   onCheckedChange,
   getLabel,
+  className,
 }: FilterGroupProps) {
   const capitalizedFilterLabel = capitalize(label);
 
@@ -66,14 +64,14 @@ export function FilterGroup({
   )?.id;
 
   return (
-    <div className="chip-in flex items-center gap-1.5 rounded-full text-sm">
-      <span className="font-medium mr-1.5">{capitalizedFilterLabel}:</span>
+    <div className={className}>
+      <span data-slot="label">{capitalizedFilterLabel}:</span>
       <Dropdown
         trigger={(open, onOpenChange) => (
-          <div className="chip justify-center text-fg/90 hover:border-accent">
+          <div data-slot="trigger">
             <button
-              className="flex cursor-pointer items-center gap-6 flex-1 h-full"
               type="button"
+              data-slot="toggle"
               aria-haspopup="listbox"
               aria-label={`${capitalizedFilterLabel} ${checkedCount} selected`}
               aria-expanded={open}
@@ -82,15 +80,15 @@ export function FilterGroup({
               <span>
                 {values.filter((v) => isChecked(v.id)).length} selected
               </span>
-              <ChevronDown size={16} className={cn(open && "rotate-180")} />
+              <ChevronDown size={16} />
             </button>
 
-            <div className="w-px bg-accent/20 h-1/2 self-center" />
+            <div data-slot="divider" />
 
             <button
               type="button"
+              data-slot="remove"
               aria-label={`Remove ${capitalizedFilterLabel} filter`}
-              className="hover:text-accent-strong h-full grid place-items-center"
               onClick={(e) => {
                 e.stopPropagation();
                 clearAll();
@@ -107,63 +105,41 @@ export function FilterGroup({
       >
         {(close) => (
           <>
-            <div className="flex items-center w-full p-1">
-              <span className="font-medium text-sm">
-                {capitalizedFilterLabel}
-              </span>
-              <span className="font-medium ml-auto text-xs text-subtle">
-                {checkedCount} selected
-              </span>
+            <div data-slot="header">
+              <span data-slot="title">{capitalizedFilterLabel}</span>
+              <span data-slot="selected-count">{checkedCount} selected</span>
             </div>
 
-            <SearchableGallery
-              options={sortedValues}
-              getLabel={(option) => getLabel?.(option.id) ?? option.id}
+            <FilterOptions
+              options={sortedValues.map(({ id, content }) => ({
+                id,
+                content,
+                label: getLabel?.(id) ?? id,
+              }))}
               searchable={searchable}
-              syncSearchOnCommit={false}
-              onCommit={() => {}}
-              textInputProps={{
-                autoFocus: true,
-                // placeholder: "Search status...",
-                startIcon: <Search size={16} />,
-                className: filterSearchInput,
-              }}
-              className="option-list max-h-80 overflow-y-auto"
-              galleryItem={(option) => {
-                const checked = isChecked(option.id);
-                return (
-                  <>
-                    {option.id === dividerBeforeId && (
-                      <div className="horizontal-line my-1" />
-                    )}
-                    <label className="flex items-center gap-3 h-10 rounded cursor-pointer hover:bg-lowered/60">
-                      <Checkbox
-                        checked={checked}
-                        onChange={() => onCheckedChange(option.id, !checked)}
-                      />
-                      {option.content}
-                    </label>
-                  </>
-                );
-              }}
+              isChecked={isChecked}
+              onCheckedChange={onCheckedChange}
+              dividerBeforeId={dividerBeforeId}
             />
 
-            <div className="flex flex-col gap-3 py-1">
-              <div className="horizontal-line" />
-              <div className="flex items-center justify-between">
-                <button onClick={clearAll} className="btn btn-menu">
-                  Clear all
-                </button>
+            <div data-slot="footer">
+              <button
+                data-slot="clear"
+                onClick={clearAll}
+                className="btn btn-menu"
+              >
+                Clear all
+              </button>
 
-                <div className="flex gap-3 items-center">
-                  <span className="font-medium ml-auto text-xs text-subtle">
-                    {checkedCount} selected
-                  </span>
-                  <button onClick={close} className="btn btn-primary">
-                    Done
-                  </button>
-                </div>
-              </div>
+              <span data-slot="selected-count">{checkedCount} selected</span>
+
+              <button
+                data-slot="done"
+                onClick={close}
+                className="btn btn-primary"
+              >
+                Done
+              </button>
             </div>
           </>
         )}

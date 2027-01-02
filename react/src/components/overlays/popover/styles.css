@@ -2,6 +2,8 @@
   .popover {
     background-color: var(--elevated);
     border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--panel-shadow);
     white-space: nowrap;
     animation: popoverIn 0.15s ease-out;
   }

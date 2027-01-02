@@ -1,6 +1,5 @@
 import { ComponentProps, ReactNode, useState } from "react";
 
-import { cn } from "@/lib/utils/cn.js";
 import { useSearch } from "@/hooks/use-search.js";
 
 import { TextInput } from "../input/text-input/TextInput.js";
@@ -12,7 +11,6 @@ type Props<T> = {
   getLabel?: (option: T) => string;
   getKey?: (option: T) => string;
 
-  searchable?: boolean;
   // after picking an item, fill the search box with its label — makes sense
   // for single-select (confirms the pick) but not multi-select (you're
   // often picking more than one, so the box shouldn't snap to the last one).
@@ -35,12 +33,11 @@ type Props<T> = {
 };
 
 // a search box + filtered list. Put it inside a popover, eg. as the children
-// of Dropdown, or anywhere else.
+// of Dropdown, or anywhere else. Don't need the search box? Use Gallery
 export function SearchableGallery<T = string>({
   options,
   getLabel = (option) => String(option),
   getKey = getLabel,
-  searchable = false,
   syncSearchOnCommit = true,
   galleryItem,
   onCommit,
@@ -60,17 +57,14 @@ export function SearchableGallery<T = string>({
 
   return (
     <>
-      {searchable && (
-        <TextInput
-          {...textInputProps}
-          value={search}
-          onChange={(e) => setSearch(e.currentTarget.value)}
-          className={cn("h-10 w-full", textInputProps?.className)}
-        />
-      )}
+      <TextInput
+        {...textInputProps}
+        value={search}
+        onChange={(e) => setSearch(e.currentTarget.value)}
+      />
 
       <Gallery
-        items={searchable ? results : options}
+        items={results}
         getId={getKey}
         selected={highlighted}
         onSelect={setHighlighted}

@@ -17,6 +17,10 @@ export type GalleryProps<T> = Omit<
   selected?: T;
   onSelect?: (item: T) => void;
   onEnter?: (item: T) => void;
+  // scrolls the selected item to the middle of the list, at first and each time
+  // another item is selected. An item is also selected when it gets focus, so
+  // the list moves on every arrow key too
+  scrollToSelected?: boolean;
 
   // render
   galleryItem: (item: T, isSelected: boolean) => ReactNode;
@@ -40,6 +44,7 @@ export function Gallery<T>({
   selected,
   onSelect,
   onEnter,
+  scrollToSelected,
   isDisabled,
   ref,
   onLoadMore,
@@ -50,7 +55,8 @@ export function Gallery<T>({
 }: GalleryProps<T>) {
   const isListbox = props.role === "listbox";
 
-  // the consumer's ref, or our own if they didn't pass one. useLoadMore needs it
+  // the consumer's ref, or our own if they didn't pass one. useLoadMore and
+  // scrollToSelected need it
   const ownRef = useRef<HTMLUListElement>(null);
   const ulRef = ref ?? ownRef;
 
@@ -72,24 +78,17 @@ export function Gallery<T>({
     hasMore,
   });
 
-  // scroll the selected item to the middle
   useEffect(() => {
-    if (!selected || !ref?.current) return;
+    if (!scrollToSelected || !selectedId) return;
 
-    const el = ref.current.querySelector(
-      `[data-id="${getId(selected)}"]`,
-    ) as HTMLElement | null;
-
-    if (!el) return;
-
-    el.scrollIntoView({
-      block: "center",
-      inline: "center",
-      behavior: "smooth",
-    });
-
-    el.scrollTop -= 40;
-  }, [selected, ref]);
+    ulRef.current
+      ?.querySelector(`[data-id="${CSS.escape(selectedId)}"]`)
+      ?.scrollIntoView({
+        block: "center",
+        inline: "center",
+        behavior: "smooth",
+      });
+  }, [scrollToSelected, selectedId, ulRef]);
 
   return (
     <ul {...props} ref={ulRef}>
